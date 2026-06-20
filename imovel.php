@@ -55,7 +55,7 @@ if ($imovel) {
 $urlCompartilhamento = $imovel
     ? ($codigoCurto !== null ? urlCurtaImovel($codigoCurto) : urlAbsolutaSite('imovel.php?id=' . (int) $imovel['id']))
     : urlAbsolutaSite('catalogo.php');
-$descricaoSocial = $imovel ? ($imovel['descricao_curta'] ?: $imovel['titulo']) : '<?= e(t('property.not_found')) ?>';
+$descricaoSocial = $imovel ? ($imovel['descricao_curta'] ?: $imovel['titulo']) : t('property.not_found');
 $imagemSocial = $imovel && $galeria ? urlAbsolutaSite((string) $galeria[0]) : '';
 ?>
 <!DOCTYPE html>
