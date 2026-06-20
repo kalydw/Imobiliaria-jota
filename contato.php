@@ -28,14 +28,16 @@ $statusEnvio = (string) ($_GET['envio'] ?? '');
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="contact">
 <!-- TOAST -->
 <div class="toast" id="toast"><i class="fa-solid fa-check-circle"></i><span id="toast-msg">Mensagem enviada com sucesso!</span></div>
 
 <!-- FLOATING WA -->
-<a class="floating-wa" href="https://wa.me/595215550100?text=Olá,%20gostaria%20de%20encontrar%20um%20apartamento%20em%20Ciudad%20del%20Este!" target="_blank" aria-label="WhatsApp Jota Imóveis"><i class="fa-brands fa-whatsapp"></i></a>
+<a class="floating-instagram" href="https://www.instagram.com/imoveisjotacde/" target="_blank" rel="noopener noreferrer" aria-label="Instagram Jota Imóveis"><i class="fa-brands fa-instagram"></i></a>
+
+<a class="floating-wa" href="https://wa.me/5581981547659?text=Olá,%20gostaria%20de%20encontrar%20um%20apartamento%20em%20Ciudad%20del%20Este!" target="_blank" aria-label="WhatsApp Jota Imóveis"><i class="fa-brands fa-whatsapp"></i></a>
 
 <!-- HEADER -->
 <header id="header">
@@ -79,11 +81,11 @@ $statusEnvio = (string) ($_GET['envio'] ?? '');
           <div class="contact-items">
             <div class="contact-item">
               <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
-              <div><div class="contact-item-label"><?= e(t('contact.phone')) ?></div><div class="contact-item-value">(021) 555-0100 / 555-0101</div></div>
+              <div><div class="contact-item-label"><?= e(t('contact.phone')) ?></div><div class="contact-item-value">81 981547659</div></div>
             </div>
             <div class="contact-item">
               <div class="contact-icon"><i class="fa-brands fa-whatsapp"></i></div>
-              <div><div class="contact-item-label">WhatsApp</div><div class="contact-item-value">+595 21 555-0100</div></div>
+              <div><div class="contact-item-label">WhatsApp</div><div class="contact-item-value">81 981547659</div></div>
             </div>
             <div class="contact-item">
               <div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
@@ -99,13 +101,12 @@ $statusEnvio = (string) ($_GET['envio'] ?? '');
             </div>
           </div>
           <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px">
-            <a href="https://wa.me/595215550100" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
-            <a href="tel:+595215550100" class="btn btn-outline"><i class="fa-solid fa-phone"></i> <?= idiomaAtual() === 'es' ? 'Llamar ahora' : 'Ligar agora' ?></a>
+            <a href="https://wa.me/5581981547659" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            <a href="tel:+5581981547659" class="btn btn-outline"><i class="fa-solid fa-phone"></i> <?= idiomaAtual() === 'es' ? 'Llamar ahora' : 'Ligar agora' ?></a>
           </div>
           <div style="display:flex;gap:10px">
-            <a href="#" class="footer-social" style="display:flex;width:38px;height:38px;background:var(--navy);border-radius:8px;align-items:center;justify-content:center;color:var(--white);font-size:16px;transition:var(--transition)"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#" class="footer-social" style="display:flex;width:38px;height:38px;background:var(--navy);border-radius:8px;align-items:center;justify-content:center;color:var(--white);font-size:16px;transition:var(--transition)"><i class="fa-brands fa-facebook"></i></a>
-            <a href="#" class="footer-social" style="display:flex;width:38px;height:38px;background:var(--navy);border-radius:8px;align-items:center;justify-content:center;color:var(--white);font-size:16px;transition:var(--transition)"><i class="fa-brands fa-youtube"></i></a>
+            <a href="https://www.instagram.com/imoveisjotacde/" target="_blank" rel="noopener noreferrer" class="footer-social" style="display:flex;width:38px;height:38px;background:var(--navy);border-radius:8px;align-items:center;justify-content:center;color:var(--white);font-size:16px;transition:var(--transition)" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://wa.me/5581981547659" target="_blank" rel="noopener noreferrer" class="footer-social" style="display:flex;width:38px;height:38px;background:#25D366;border-radius:8px;align-items:center;justify-content:center;color:var(--white);font-size:16px;transition:var(--transition)" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
           </div>
           <div id="contact-map" style="margin-top:28px;height:220px;border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--gray-200)"></div>
         </div>
@@ -163,10 +164,9 @@ $statusEnvio = (string) ($_GET['envio'] ?? '');
         </a>
         <p><?= idiomaAtual() === 'es' ? 'Alquiler de apartamentos en Ciudad del Este para estudiantes y quienes desean vivir cerca de universidades, hospitales y zonas estratégicas.' : 'Aluguel de apartamentos em Ciudad del Este para estudantes e quem busca morar perto de faculdades, hospitais e regiões estratégicas.' ?></p>
         <div class="footer-social">
-          <a href="#" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-          <a href="#" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
-          <a href="#" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
-          <a href="https://wa.me/595215550100" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+          <a href="https://www.instagram.com/imoveisjotacde/" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+
+          <a href="https://wa.me/5581981547659" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
         </div>
       </div>
       <div class="footer-col">
@@ -192,8 +192,8 @@ $statusEnvio = (string) ($_GET['envio'] ?? '');
       </div>
       <div class="footer-col">
         <h4><?= e(t('nav.contact')) ?></h4>
-        <div class="footer-contact-item"><i class="fa-solid fa-phone"></i><span>(021) 555-0100</span></div>
-        <div class="footer-contact-item"><i class="fa-brands fa-whatsapp"></i><span>+595 21 555-0100</span></div>
+        <div class="footer-contact-item"><i class="fa-solid fa-phone"></i><span>81 981547659</span></div>
+        <div class="footer-contact-item"><i class="fa-brands fa-whatsapp"></i><span>81 981547659</span></div>
         <div class="footer-contact-item"><i class="fa-solid fa-envelope"></i><span>contato@jotaimoveis.com.py</span></div>
         <div class="footer-contact-item"><i class="fa-solid fa-location-dot"></i><span>Ciudad del Este<br>Paraguai</span></div>
       </div>
@@ -213,6 +213,6 @@ $statusEnvio = (string) ($_GET['envio'] ?? '');
   </div>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="script.js"></script>
+<script src="assets/js/script.js"></script>
 </body>
 </html>

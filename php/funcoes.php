@@ -576,6 +576,6 @@ function renderizarCardImovel(array $imovel): string
         . '<div class="prop-spec"><i class="fa-solid fa-ruler-combined"></i>' . e(number_format((float) $imovel['area'], 0, ',', '.')) . 'm²</div>'
         . '</div><div class="prop-card-footer">'
         . '<a class="btn-details" href="' . e($urlDetalhe) . '">' . e($detalhes) . '</a>'
-        . '<a class="btn-wa-small" href="https://wa.me/595215550100?text=' . $mensagemWhatsapp . '" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>'
+        . '<a class="btn-wa-small" href="https://wa.me/5581981547659?text=' . $mensagemWhatsapp . '" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>'
         . '</div></div></article>';
 }

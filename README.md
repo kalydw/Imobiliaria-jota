@@ -21,10 +21,10 @@ Sistema de aluguel de apartamentos em Ciudad del Este, preparado para PHP 8+ e M
    - `DB_CHARSET`
    - `BASE_URL`
 4. Inicie Apache e MySQL no painel do XAMPP.
-5. Abra o phpMyAdmin e importe `banco.sql`.
+5. Abra o phpMyAdmin e importe `database/banco.sql`.
 6. Acesse o projeto pela URL configurada em `BASE_URL`.
 
-O arquivo `banco.sql` cria automaticamente o banco `jota_imoveis`, suas tabelas e os dados iniciais.
+O arquivo `database/banco.sql` cria automaticamente o banco `jota_imoveis`, suas tabelas e os dados iniciais.
 
 ## Login temporário
 
@@ -48,6 +48,21 @@ Após entrar no painel, acesse **Imóveis** no menu lateral:
 
 Os uploads aceitam JPG, PNG e WEBP com até 5 MB por arquivo e são gravados em `uploads/imoveis/`. Na hospedagem, essa pasta precisa ter permissão de escrita para o usuário do servidor web.
 
+
+## Estrutura de pastas
+
+- index.php, login.php e admin.php: entradas principais do sistema.
+- php/: conexão, autenticação, CSRF, traduções e funções auxiliares.
+- assets/css/style.css: estilos do site público, login e painel.
+- assets/js/script.js: interações do site e do painel.
+- assets/images/: imagens estáticas do projeto.
+- assets/icons/: ícones e favicon locais.
+- database/banco.sql: estrutura e dados iniciais do MySQL/MariaDB.
+- uploads/imoveis/: imagens enviadas pelo CRUD de imóveis.
+- uploads/site/: imagem configurável da página inicial.
+- lang/: dicionários de português e espanhol.
+
+O arquivo php/config.php contém credenciais locais e não deve ser enviado ao GitHub. Use php/config.example.php como modelo.
 ## Produção
 
 Na Oracle Cloud, crie `php/config.php` com as credenciais reais e ajuste `BASE_URL` para o domínio HTTPS. Nunca versione esse arquivo.

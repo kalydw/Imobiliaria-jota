@@ -43,14 +43,15 @@ try {
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="home">
 <!-- TOAST -->
 <div class="toast" id="toast"><i class="fa-solid fa-check-circle"></i><span id="toast-msg">Mensagem enviada com sucesso!</span></div>
 
 <!-- FLOATING WA -->
-<a class="floating-wa" href="https://wa.me/595215550100?text=Olá,%20gostaria%20de%20encontrar%20um%20apartamento%20em%20Ciudad%20del%20Este!" target="_blank" aria-label="WhatsApp Jota Imóveis"><i class="fa-brands fa-whatsapp"></i></a>
+<a class="floating-instagram" href="https://www.instagram.com/imoveisjotacde/" target="_blank" rel="noopener noreferrer" aria-label="Instagram Jota Imóveis"><i class="fa-brands fa-instagram"></i></a>
+<a class="floating-wa" href="https://wa.me/5581981547659?text=Olá,%20gostaria%20de%20encontrar%20um%20apartamento%20em%20Ciudad%20del%20Este!" target="_blank" aria-label="WhatsApp Jota Imóveis"><i class="fa-brands fa-whatsapp"></i></a>
 
 <!-- HEADER -->
 <header id="header">
@@ -93,7 +94,7 @@ try {
       <p class="hero-sub"><?= e(t('home.hero_sub')) ?></p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="<?= e(urlComIdioma('catalogo.php')) ?>"><i class="fa-solid fa-building"></i> <?= e(t('home.available')) ?></a>
-        <a class="btn btn-outline-white" href="https://wa.me/595215550100" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= e(t('common.whatsapp')) ?></a>
+        <a class="btn btn-outline-white" href="https://wa.me/5581981547659" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= e(t('common.whatsapp')) ?></a>
         <a class="btn home-hero-regions" href="<?= e(urlComIdioma('regioes.php')) ?>"><i class="fa-solid fa-map-location-dot"></i> <?= e(t('home.regions')) ?></a>
       </div>
       <div class="hero-assurances">
@@ -109,7 +110,7 @@ try {
       <nav aria-label="Atalhos para encontrar um imóvel">
         <a href="<?= e(urlComIdioma('catalogo.php')) ?>"><i class="fa-solid fa-building"></i><span><?= e(t('home.options')) ?></span><i class="fa-solid fa-arrow-right"></i></a>
         <a href="<?= e(urlComIdioma('regioes.php')) ?>"><i class="fa-solid fa-map-location-dot"></i><span><?= e(t('home.strategic_regions')) ?></span><i class="fa-solid fa-arrow-right"></i></a>
-        <a href="https://wa.me/595215550100" target="_blank"><i class="fa-brands fa-whatsapp"></i><span><?= e(t('common.whatsapp')) ?></span><i class="fa-solid fa-arrow-right"></i></a>
+        <a href="https://wa.me/5581981547659" target="_blank"><i class="fa-brands fa-whatsapp"></i><span><?= e(t('common.whatsapp')) ?></span><i class="fa-solid fa-arrow-right"></i></a>
       </nav>
     </aside>
   </div>
@@ -165,9 +166,9 @@ try {
       <a class="btn btn-outline" href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= e(t('home.all_properties')) ?> <i class="fa-solid fa-arrow-right"></i></a>
     </div>
     <?php if ($erroDestaques): ?>
-      <div class="catalog-empty"><p><?= e(t('home.load_error')) ?></p><div class="property-empty-actions"><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="btn btn-outline">Ir para o catálogo</a><a href="https://wa.me/595215550100" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> Falar com a equipe</a></div></div>
+      <div class="catalog-empty"><p><?= e(t('home.load_error')) ?></p><div class="property-empty-actions"><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="btn btn-outline">Ir para o catálogo</a><a href="https://wa.me/5581981547659" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> Falar com a equipe</a></div></div>
     <?php elseif (!$destaques): ?>
-      <div class="catalog-empty"><p><?= e(t('home.no_featured')) ?></p><div class="property-empty-actions"><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="btn btn-outline">Ver catálogo completo</a><a href="https://wa.me/595215550100" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> Pedir orientação</a></div></div>
+      <div class="catalog-empty"><p><?= e(t('home.no_featured')) ?></p><div class="property-empty-actions"><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="btn btn-outline">Ver catálogo completo</a><a href="https://wa.me/5581981547659" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> Pedir orientação</a></div></div>
     <?php else: ?>
       <div class="properties-grid" id="featured-grid-db">
         <?php foreach ($destaques as $imovel) echo renderizarCardImovel($imovel); ?>
@@ -229,7 +230,7 @@ try {
     <p><?= e(t('home.final_text')) ?></p>
     <div class="cta-buttons">
       <a class="btn btn-primary" href="<?= e(urlComIdioma('catalogo.php')) ?>"><i class="fa-solid fa-building"></i> <?= e(t('home.available')) ?></a>
-      <a class="btn btn-outline-white" href="https://wa.me/595215550100" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= e(t('common.whatsapp')) ?></a>
+      <a class="btn btn-outline-white" href="https://wa.me/5581981547659" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= e(t('common.whatsapp')) ?></a>
     </div>
   </div>
 </div>
@@ -255,10 +256,8 @@ try {
         </a>
         <p><?= idiomaAtual() === 'es' ? 'Alquiler de apartamentos en Ciudad del Este para estudiantes y quienes desean vivir cerca de universidades, hospitales y zonas estratégicas.' : 'Aluguel de apartamentos em Ciudad del Este para estudantes e quem busca morar perto de faculdades, hospitais e regiões estratégicas.' ?></p>
         <div class="footer-social">
-          <a href="#" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-          <a href="#" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
-          <a href="#" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
-          <a href="https://wa.me/595215550100" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+          <a href="https://www.instagram.com/imoveisjotacde/" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="https://wa.me/5581981547659" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
         </div>
       </div>
       <div class="footer-col">
@@ -284,8 +283,8 @@ try {
       </div>
       <div class="footer-col">
         <h4><?= e(t('nav.contact')) ?></h4>
-        <div class="footer-contact-item"><i class="fa-solid fa-phone"></i><span>(021) 555-0100</span></div>
-        <div class="footer-contact-item"><i class="fa-brands fa-whatsapp"></i><span>+595 21 555-0100</span></div>
+        <div class="footer-contact-item"><i class="fa-solid fa-phone"></i><span>81 981547659</span></div>
+        <div class="footer-contact-item"><i class="fa-brands fa-whatsapp"></i><span>81 981547659</span></div>
         <div class="footer-contact-item"><i class="fa-solid fa-envelope"></i><span>contato@jotaimoveis.com.py</span></div>
         <div class="footer-contact-item"><i class="fa-solid fa-location-dot"></i><span>Ciudad del Este<br>Paraguai</span></div>
       </div>
@@ -305,6 +304,6 @@ try {
   </div>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="script.js"></script>
+<script src="assets/js/script.js"></script>
 </body>
 </html>

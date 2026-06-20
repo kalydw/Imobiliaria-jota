@@ -959,6 +959,8 @@ footer{background:var(--footer-bg);padding:64px 0 0}
 .cta-buttons{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
 
 /* ===== FLOATING WA ===== */
+.floating-instagram{position:fixed;bottom:98px;right:28px;width:58px;height:58px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(145deg,#833AB4,#E1306C 58%,#FCAF45);color:var(--white);font-size:25px;z-index:999;box-shadow:0 4px 20px rgba(225,48,108,.34);transition:var(--transition)}
+.floating-instagram:hover{transform:scale(1.1);box-shadow:0 7px 26px rgba(225,48,108,.48)}
 .floating-wa{position:fixed;bottom:28px;right:28px;width:58px;height:58px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--white);font-size:26px;z-index:999;box-shadow:0 4px 20px rgba(37,211,102,0.4);transition:var(--transition);animation:waPulse 2.5s ease-in-out infinite}
 .floating-wa:hover{transform:scale(1.1);background:#128C7E}
 @keyframes waPulse{0%,100%{box-shadow:0 4px 20px rgba(37,211,102,0.4)}50%{box-shadow:0 4px 30px rgba(37,211,102,0.7)}}

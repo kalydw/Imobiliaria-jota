@@ -59,11 +59,12 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="catalog">
 <div class="toast" id="toast"><i class="fa-solid fa-check-circle"></i><span id="toast-msg">Mensagem enviada com sucesso!</span></div>
-<a class="floating-wa" href="https://wa.me/595215550100?text=Olá,%20gostaria%20de%20encontrar%20um%20apartamento%20em%20Ciudad%20del%20Este!" target="_blank" aria-label="WhatsApp Jota Imóveis"><i class="fa-brands fa-whatsapp"></i></a>
+<a class="floating-instagram" href="https://www.instagram.com/imoveisjotacde/" target="_blank" rel="noopener noreferrer" aria-label="Instagram Jota Imóveis"><i class="fa-brands fa-instagram"></i></a>
+<a class="floating-wa" href="https://wa.me/5581981547659?text=Olá,%20gostaria%20de%20encontrar%20um%20apartamento%20em%20Ciudad%20del%20Este!" target="_blank" aria-label="WhatsApp Jota Imóveis"><i class="fa-brands fa-whatsapp"></i></a>
 
 <header id="header">
   <div class="container"><div class="header-inner">
@@ -88,7 +89,7 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
           <p class="section-sub"><?= e(t('catalog.hero_text')) ?></p>
           <div class="catalog-hero-points"><span><i class="fa-solid fa-circle-check"></i> <?= e(t('catalog.organized')) ?></span><span><i class="fa-solid fa-images"></i> <?= e(t('catalog.photos')) ?></span><span><i class="fa-solid fa-filter"></i> <?= e(t('catalog.filters_complete')) ?></span></div>
         </div>
-        <aside class="catalog-hero-help"><div class="catalog-hero-help-icon"><i class="fa-brands fa-whatsapp"></i></div><div><span><?= e(t('catalog.direct')) ?></span><p><?= e(t('catalog.start_help')) ?></p></div><a href="https://wa.me/595215550100" class="btn btn-outline-white" target="_blank"><?= e(t('common.whatsapp')) ?></a></aside>
+        <aside class="catalog-hero-help"><div class="catalog-hero-help-icon"><i class="fa-brands fa-whatsapp"></i></div><div><span><?= e(t('catalog.direct')) ?></span><p><?= e(t('catalog.start_help')) ?></p></div><a href="https://wa.me/5581981547659" class="btn btn-outline-white" target="_blank"><?= e(t('common.whatsapp')) ?></a></aside>
       </div>
 
       <div class="catalog-layout">
@@ -109,7 +110,7 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
           </form>
           <div class="catalog-sidebar-support">
             <article><i class="fa-solid fa-lightbulb"></i><div><strong><?= e(t('catalog.tip')) ?></strong><p><?= e(t('catalog.tip_text')) ?></p></div></article>
-            <article><i class="fa-brands fa-whatsapp"></i><div><strong><?= e(t('catalog.need_help')) ?></strong><p><?= e(t('catalog.help_text')) ?></p><a href="https://wa.me/595215550100" target="_blank"><?= e(t('catalog.start_talk')) ?> <i class="fa-solid fa-arrow-right"></i></a></div></article>
+            <article><i class="fa-brands fa-whatsapp"></i><div><strong><?= e(t('catalog.need_help')) ?></strong><p><?= e(t('catalog.help_text')) ?></p><a href="https://wa.me/5581981547659" target="_blank"><?= e(t('catalog.start_talk')) ?> <i class="fa-solid fa-arrow-right"></i></a></div></article>
           </div>
         </aside>
 
@@ -121,20 +122,20 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
           </form>
 
           <?php if ($erroCatalogo): ?>
-            <div class="catalog-empty"><i class="fa-solid fa-circle-exclamation"></i><p><?= e(t('catalog.load_error')) ?></p><a href="https://wa.me/595215550100" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= e(t('common.contact_team')) ?></a></div>
+            <div class="catalog-empty"><i class="fa-solid fa-circle-exclamation"></i><p><?= e(t('catalog.load_error')) ?></p><a href="https://wa.me/5581981547659" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= e(t('common.contact_team')) ?></a></div>
           <?php elseif (!$imoveis): ?>
-            <div class="catalog-empty"><i class="fa-solid fa-magnifying-glass"></i><p><?= e(t('catalog.empty')) ?></p><div class="property-empty-actions"><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="btn btn-outline"><?= e(t('catalog.clear')) ?></a><a href="https://wa.me/595215550100" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= e(t('catalog.ask_help')) ?></a></div></div>
+            <div class="catalog-empty"><i class="fa-solid fa-magnifying-glass"></i><p><?= e(t('catalog.empty')) ?></p><div class="property-empty-actions"><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="btn btn-outline"><?= e(t('catalog.clear')) ?></a><a href="https://wa.me/5581981547659" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= e(t('catalog.ask_help')) ?></a></div></div>
           <?php else: ?>
             <div class="properties-grid" id="catalog-grid-db">
               <?php foreach ($imoveis as $imovel) echo renderizarCardImovel($imovel); ?>
               <?php if (count($imoveis) < 3): ?>
-                <aside class="property-support-card"><i class="fa-brands fa-whatsapp"></i><span><?= e(t('catalog.need_help')) ?></span><h3><?= e(t('catalog.tell_us')) ?></h3><p><?= e(t('catalog.guidance')) ?></p><a href="https://wa.me/595215550100" class="btn btn-outline-white" target="_blank"><?= e(t('common.whatsapp')) ?></a></aside>
+                <aside class="property-support-card"><i class="fa-brands fa-whatsapp"></i><span><?= e(t('catalog.need_help')) ?></span><h3><?= e(t('catalog.tell_us')) ?></h3><p><?= e(t('catalog.guidance')) ?></p><a href="https://wa.me/5581981547659" class="btn btn-outline-white" target="_blank"><?= e(t('common.whatsapp')) ?></a></aside>
               <?php endif; ?>
             </div>
           <?php endif; ?>
         </div>
       </div>
-      <div class="catalog-bottom-cta"><div class="catalog-bottom-icon"><i class="fa-solid fa-house-circle-question"></i></div><div><span><?= e(t('catalog.not_found')) ?></span><p><?= e(t('catalog.not_found_text')) ?></p></div><a href="https://wa.me/595215550100" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= e(t('common.whatsapp')) ?></a></div>
+      <div class="catalog-bottom-cta"><div class="catalog-bottom-icon"><i class="fa-solid fa-house-circle-question"></i></div><div><span><?= e(t('catalog.not_found')) ?></span><p><?= e(t('catalog.not_found_text')) ?></p></div><a href="https://wa.me/5581981547659" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= e(t('common.whatsapp')) ?></a></div>
     </div>
   </section>
 
@@ -143,16 +144,16 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
 
 <footer id="site-footer">
   <div class="container"><div class="footer-grid">
-    <div class="footer-brand"><a class="logo" href="<?= e(urlComIdioma('index.php')) ?>"><div class="logo-icon">J</div><div class="logo-text">Jota <span>Imóveis</span></div></a><p><?= idiomaAtual() === 'es' ? 'Alquiler de apartamentos en Ciudad del Este para estudiantes y quienes buscan practicidad.' : 'Aluguel de apartamentos em Ciudad del Este para estudantes e quem busca praticidade.' ?></p></div>
+    <div class="footer-brand"><a class="logo" href="<?= e(urlComIdioma('index.php')) ?>"><div class="logo-icon">J</div><div class="logo-text">Jota <span>Imóveis</span></div></a><p><?= idiomaAtual() === 'es' ? 'Alquiler de apartamentos en Ciudad del Este para estudiantes y quienes buscan practicidad.' : 'Aluguel de apartamentos em Ciudad del Este para estudantes e quem busca praticidade.' ?></p><div class="footer-social"><a href="https://www.instagram.com/imoveisjotacde/" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="https://wa.me/5581981547659" target="_blank" rel="noopener noreferrer" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a></div></div>
     <div class="footer-col"><h4><?= e(t('common.navigation')) ?></h4><div class="footer-links"><a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a><a href="<?= e(urlComIdioma('catalogo.php')) ?>">Catálogo de Apartamentos</a><a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a><a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a></div></div>
     <div class="footer-col"><h4><?= idiomaAtual() === 'es' ? 'Zonas y perfiles' : 'Regiões e Perfil' ?></h4><div class="footer-links"><a href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= idiomaAtual() === 'es' ? 'Apartamentos para estudiantes' : 'Apartamentos para estudantes' ?></a><a href="<?= e(urlComIdioma('catalogo.php', ['faculdade_proxima' => 'UCP'])) ?>"><?= idiomaAtual() === 'es' ? 'Cerca de la UCP' : 'Próximos à UCP' ?></a><a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= idiomaAtual() === 'es' ? 'Zonas atendidas' : 'Regiões atendidas' ?></a></div></div>
-    <div class="footer-col"><h4><?= e(t('nav.contact')) ?></h4><div class="footer-contact-item"><i class="fa-solid fa-phone"></i><span>(021) 555-0100</span></div><div class="footer-contact-item"><i class="fa-brands fa-whatsapp"></i><span>+595 21 555-0100</span></div><div class="footer-contact-item"><i class="fa-solid fa-envelope"></i><span>contato@jotaimoveis.com.py</span></div></div>
+    <div class="footer-col"><h4><?= e(t('nav.contact')) ?></h4><div class="footer-contact-item"><i class="fa-solid fa-phone"></i><span>81 981547659</span></div><div class="footer-contact-item"><i class="fa-brands fa-whatsapp"></i><span>81 981547659</span></div><div class="footer-contact-item"><i class="fa-solid fa-envelope"></i><span>contato@jotaimoveis.com.py</span></div></div>
   </div></div>
   <div style="border-top:1px solid rgba(255,255,255,0.08)"><div class="container"><div class="footer-bottom"><p><?= e(t('common.rights')) ?></p><a href="<?= $adminLogado ? 'admin.php' : 'login.php' ?>" class="footer-owner-access"><?= e($adminLogado ? t('common.panel') : t('common.owner')) ?></a></div></div></div>
 </footer>
 
 <script>window.catalogMapProperties = <?= json_encode($imoveisMapa, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="script.js"></script>
+<script src="assets/js/script.js"></script>
 </body>
 </html>

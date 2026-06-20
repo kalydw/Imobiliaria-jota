@@ -6,3 +6,7 @@ uploads/corretores/*
 .php-server.err.log
 .php-server.out.log
 .runtime-sessions/
+
+.env
+.DS_Store
+node_modules/

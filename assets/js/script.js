@@ -329,7 +329,7 @@ function propCard(p){
       <div class="prop-card-specs">${specs}</div>
       <div class="prop-card-footer">
         <a class="btn-details" href="#" onclick="openDetail(${p.id});return false">Ver Detalhes</a>
-        <a class="btn-wa-small" href="https://wa.me/595215550100?text=Olá,%20tenho%20interesse%20no%20apartamento:%20${encodeURIComponent(p.title)}" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+        <a class="btn-wa-small" href="https://wa.me/5581981547659?text=Olá,%20tenho%20interesse%20no%20apartamento:%20${encodeURIComponent(p.title)}" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
       </div>
     </div>
   </div>`;
@@ -534,7 +534,7 @@ function openDetail(id){
           <div class="detail-sidebar-price">
             <div class="detail-price">USD ${p.price.toLocaleString('pt-BR')}</div>
             <div class="detail-price-tag">Valor de Aluguel · ${p.area}m²</div>
-            <a href="https://wa.me/595215550100?text=Olá,%20tenho%20interesse%20no%20apartamento:%20${encodeURIComponent(p.title)}" class="btn btn-whatsapp" style="width:100%;justify-content:center;margin-bottom:12px" target="_blank"><i class="fa-brands fa-whatsapp"></i> Falar pelo WhatsApp</a>
+            <a href="https://wa.me/5581981547659?text=Olá,%20tenho%20interesse%20no%20apartamento:%20${encodeURIComponent(p.title)}" class="btn btn-whatsapp" style="width:100%;justify-content:center;margin-bottom:12px" target="_blank"><i class="fa-brands fa-whatsapp"></i> Falar pelo WhatsApp</a>
             <div class="detail-contact-form">
               <h4>Solicitar Visita</h4>
               <input type="text" placeholder="Seu nome completo">
@@ -649,7 +649,7 @@ function renderTeam(){
       <div class="team-name">${t.name}</div>
       <div class="team-role">${t.role}</div>
       <div class="team-contact">
-        <a class="team-social" href="https://wa.me/595215550100" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+        <a class="team-social" href="https://wa.me/5581981547659" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
         <a class="team-social" href="#"><i class="fa-brands fa-instagram"></i></a>
         <a class="team-social" href="#"><i class="fa-solid fa-envelope"></i></a>
       </div>
@@ -892,7 +892,7 @@ function renderAdmin(tab){
             <td style="font-size:12px;max-width:150px">${l.interest}</td>
             <td style="font-size:12px">${new Date(l.date).toLocaleDateString('pt-BR')}</td>
             <td><span class="status-badge ${colors[l.status]}">${l.status}</span></td>
-            <td><a href="https://wa.me/595215550100" target="_blank" class="btn btn-ghost" style="padding:5px 10px;font-size:12px;color:#25D366"><i class="fa-brands fa-whatsapp"></i></a></td>
+            <td><a href="https://wa.me/5581981547659" target="_blank" class="btn btn-ghost" style="padding:5px 10px;font-size:12px;color:#25D366"><i class="fa-brands fa-whatsapp"></i></a></td>
           </tr>`).join('')}</tbody>
         </table>
       </div>`;
