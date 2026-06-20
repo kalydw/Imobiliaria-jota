@@ -160,6 +160,7 @@ $valorCliente = static function (string $campo, mixed $padrao = '') use (&$clien
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="icon" type="image/png" href="assets/icons/favicon.png">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="admin" data-admin-initial-tab="<?= $abaAdmin === 'imoveis' ? 'imoveis-db' : 'dashboard' ?>">
@@ -174,7 +175,7 @@ $valorCliente = static function (string $campo, mixed $padrao = '') use (&$clien
   <div class="container">
     <div class="header-inner">
       <a href="index.php" class="logo">
-        <div class="logo-icon">J</div>
+        <span class="brand-logo-mark" aria-hidden="true"><img src="assets/images/logo-dark.png" alt=""></span>
         <div class="logo-text">Jota <span>Imóveis</span></div>
       </a>
       <nav class="nav-links">
@@ -201,7 +202,7 @@ $valorCliente = static function (string $campo, mixed $padrao = '') use (&$clien
 <div id="admin-view">
   <div class="admin-header">
     <div class="admin-brand">
-      <div class="logo-icon">J</div>
+      <span class="brand-logo-mark" aria-hidden="true"><img src="assets/images/logo-dark.png" alt=""></span>
       <div class="admin-brand-copy">
         <div class="logo-text">Jota <span>Imóveis</span></div>
         <small>Painel administrativo</small>

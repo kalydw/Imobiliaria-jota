@@ -28,6 +28,7 @@ $statusEnvio = (string) ($_GET['envio'] ?? '');
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="icon" type="image/png" href="assets/icons/favicon.png">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="contact">
@@ -44,7 +45,7 @@ $statusEnvio = (string) ($_GET['envio'] ?? '');
   <div class="container">
     <div class="header-inner">
       <a href="<?= e(urlComIdioma('index.php')) ?>" class="logo">
-        <div class="logo-icon">J</div>
+        <span class="brand-logo-mark" aria-hidden="true"><img src="assets/images/logo-dark.png" alt=""></span>
         <div class="logo-text">Jota <span>Imóveis</span></div>
       </a>
       <nav class="nav-links">
@@ -159,7 +160,7 @@ $statusEnvio = (string) ($_GET['envio'] ?? '');
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="logo" href="<?= e(urlComIdioma('index.php')) ?>">
-          <div class="logo-icon">J</div>
+          <span class="brand-logo-mark" aria-hidden="true"><img src="assets/images/logo-dark.png" alt=""></span>
           <div class="logo-text">Jota <span>Imóveis</span></div>
         </a>
         <p><?= idiomaAtual() === 'es' ? 'Alquiler de apartamentos en Ciudad del Este para estudiantes y quienes desean vivir cerca de universidades, hospitales y zonas estratégicas.' : 'Aluguel de apartamentos em Ciudad del Este para estudantes e quem busca morar perto de faculdades, hospitais e regiões estratégicas.' ?></p>

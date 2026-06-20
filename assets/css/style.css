@@ -101,7 +101,8 @@ button{cursor:pointer;border:none;outline:none;font-family:var(--font-body)}
 body[data-page]:not([data-page="home"]) #header{background:var(--header-bg);box-shadow:var(--shadow-lg)}
 .header-inner{display:flex;align-items:center;justify-content:space-between;height:72px}
 .logo{display:flex;align-items:center;gap:10px}
-.logo-icon{width:40px;height:40px;background:var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--white)}
+.brand-logo-mark{position:relative;width:44px;height:44px;display:block;flex:0 0 44px;overflow:hidden;border:1px solid rgba(201,150,58,.3);border-radius:11px;background:#141719;box-shadow:0 5px 16px rgba(0,0,0,.18)}
+.brand-logo-mark img{position:absolute;top:-14px;left:50%;width:94px;height:94px;max-width:none;object-fit:cover;transform:translateX(-50%)}
 .logo-text{font-family:var(--font-display);font-size:20px;font-weight:600;color:var(--white);letter-spacing:.5px}
 .logo-text span{color:var(--gold)}
 .nav-links{display:flex;align-items:center;gap:6px;margin-left:auto}
@@ -218,6 +219,11 @@ body[data-page]:not([data-page="home"]) #header{background:var(--header-bg);box-
 .home-regions-callout h2{margin:3px 0 6px;color:var(--navy);font-family:var(--font-display);font-size:clamp(22px,2.5vw,30px)}
 .home-regions-callout p{max-width:700px;color:var(--gray-600);font-size:13px;line-height:1.6}
 .home-regions-callout .btn{white-space:nowrap}
+.home-verse-section{padding:10px 0 72px;background:var(--bg-main)}
+.home-verse-card{position:relative;max-width:860px;margin:0 auto;padding:28px 42px;border:1px solid var(--border-color);border-radius:16px;background:var(--surface);box-shadow:var(--theme-shadow);text-align:center}
+.home-verse-card::before{content:'\201C';position:absolute;top:8px;left:22px;color:var(--gold);font-family:var(--font-display);font-size:46px;line-height:1;opacity:.45}
+.home-verse-card p{margin:0;color:var(--text-main);font-family:var(--font-display);font-size:clamp(17px,2vw,21px);font-style:italic;line-height:1.65}
+.home-verse-card cite{display:block;margin-top:10px;color:var(--gold);font-family:var(--font-body);font-size:11px;font-style:normal;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
 
 /* ===== SEARCH BAR ===== */
 #search-section{background:var(--white);padding:32px 0;box-shadow:var(--shadow-md);position:relative;z-index:10}
@@ -807,7 +813,7 @@ html[data-theme="dark"] .public-detail-page #detail-map-public{border-color:var(
 #admin-view{display:none;position:fixed;inset:0;z-index:2000;flex-direction:column;min-width:0;background:#F4F6FA;overflow:hidden}
 .admin-header{position:relative;z-index:3;flex:0 0 76px;height:76px;padding:0 clamp(18px,2.4vw,36px);display:flex;align-items:center;justify-content:space-between;gap:24px;background:linear-gradient(110deg,#091525 0%,#10223A 100%);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(8,20,36,.18)}
 .admin-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.admin-brand .logo-icon{width:43px;height:43px;border-radius:12px;box-shadow:0 8px 20px rgba(201,150,58,.25)}
+.admin-brand .brand-logo-mark{width:43px;height:43px;flex-basis:43px;border-radius:12px;box-shadow:0 8px 20px rgba(201,150,58,.25)}
 .admin-brand-copy{display:flex;flex-direction:column;line-height:1.15}
 .admin-brand-copy .logo-text{font-size:19px}
 .admin-brand-copy small{margin-top:4px;color:rgba(255,255,255,.48);font-size:10px;font-weight:600;letter-spacing:1.25px;text-transform:uppercase}
@@ -916,6 +922,7 @@ html[data-theme="dark"] .public-detail-page #detail-map-public{border-color:var(
 .login-shell{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px}
 .login-card{width:100%;max-width:440px;background:rgba(255,255,255,.98);border:1px solid rgba(255,255,255,.35);border-radius:var(--radius-xl);padding:38px;box-shadow:0 24px 70px rgba(0,0,0,.32)}
 .login-logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:34px}
+.login-logo .brand-logo-mark{background:#F7F6F2;border-color:rgba(201,150,58,.35);box-shadow:0 5px 16px rgba(10,22,40,.1)}
 .login-logo .logo-text{color:var(--navy)}
 .login-heading{margin-bottom:26px}
 .login-heading .section-tag{margin-bottom:7px}
@@ -1023,7 +1030,7 @@ footer{background:var(--footer-bg);padding:64px 0 0}
   .detail-features{grid-template-columns:1fr}
   #admin-view{overflow:hidden}
   .admin-header{flex-basis:66px;height:66px;padding:0 16px}
-  .admin-brand .logo-icon{width:38px;height:38px}
+  .admin-brand .brand-logo-mark{width:38px;height:38px;flex-basis:38px}
   .admin-brand-copy small{display:none}
   .admin-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
   .admin-sidebar{display:block;padding:9px 12px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid rgba(255,255,255,.06);scrollbar-width:none}
@@ -1091,6 +1098,9 @@ footer{background:var(--footer-bg);padding:64px 0 0}
   .home-help-icon{margin-bottom:20px}
   .container.container-wide.home-guidance-panel{padding:30px 22px;border-radius:18px}
   .home-regions-callout{padding:23px 20px}
+  .home-verse-section{padding:0 0 52px}
+  .home-verse-card{padding:25px 24px}
+  .home-verse-card::before{left:12px;font-size:38px}
   #page-catalog .filters-panel{padding:20px}
   #page-catalog .filters-panel form{grid-template-columns:1fr}
   #page-catalog .catalog-sidebar-support{grid-template-columns:1fr}

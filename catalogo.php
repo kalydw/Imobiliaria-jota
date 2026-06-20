@@ -59,6 +59,7 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="icon" type="image/png" href="assets/icons/favicon.png">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="catalog">
@@ -68,7 +69,7 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
 
 <header id="header">
   <div class="container"><div class="header-inner">
-    <a href="<?= e(urlComIdioma('index.php')) ?>" class="logo"><div class="logo-icon">J</div><div class="logo-text">Jota <span>Imóveis</span></div></a>
+    <a href="<?= e(urlComIdioma('index.php')) ?>" class="logo"><span class="brand-logo-mark" aria-hidden="true"><img src="assets/images/logo-dark.png" alt=""></span><div class="logo-text">Jota <span>Imóveis</span></div></a>
     <nav class="nav-links">
       <a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="active"><?= e(t('nav.properties')) ?></a><a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a><a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a>
     </nav>
@@ -144,7 +145,7 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
 
 <footer id="site-footer">
   <div class="container"><div class="footer-grid">
-    <div class="footer-brand"><a class="logo" href="<?= e(urlComIdioma('index.php')) ?>"><div class="logo-icon">J</div><div class="logo-text">Jota <span>Imóveis</span></div></a><p><?= idiomaAtual() === 'es' ? 'Alquiler de apartamentos en Ciudad del Este para estudiantes y quienes buscan practicidad.' : 'Aluguel de apartamentos em Ciudad del Este para estudantes e quem busca praticidade.' ?></p><div class="footer-social"><a href="https://www.instagram.com/imoveisjotacde/" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="https://wa.me/5581981547659" target="_blank" rel="noopener noreferrer" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a></div></div>
+    <div class="footer-brand"><a class="logo" href="<?= e(urlComIdioma('index.php')) ?>"><span class="brand-logo-mark" aria-hidden="true"><img src="assets/images/logo-dark.png" alt=""></span><div class="logo-text">Jota <span>Imóveis</span></div></a><p><?= idiomaAtual() === 'es' ? 'Alquiler de apartamentos en Ciudad del Este para estudiantes y quienes buscan practicidad.' : 'Aluguel de apartamentos em Ciudad del Este para estudantes e quem busca praticidade.' ?></p><div class="footer-social"><a href="https://www.instagram.com/imoveisjotacde/" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="https://wa.me/5581981547659" target="_blank" rel="noopener noreferrer" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a></div></div>
     <div class="footer-col"><h4><?= e(t('common.navigation')) ?></h4><div class="footer-links"><a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a><a href="<?= e(urlComIdioma('catalogo.php')) ?>">Catálogo de Apartamentos</a><a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a><a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a></div></div>
     <div class="footer-col"><h4><?= idiomaAtual() === 'es' ? 'Zonas y perfiles' : 'Regiões e Perfil' ?></h4><div class="footer-links"><a href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= idiomaAtual() === 'es' ? 'Apartamentos para estudiantes' : 'Apartamentos para estudantes' ?></a><a href="<?= e(urlComIdioma('catalogo.php', ['faculdade_proxima' => 'UCP'])) ?>"><?= idiomaAtual() === 'es' ? 'Cerca de la UCP' : 'Próximos à UCP' ?></a><a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= idiomaAtual() === 'es' ? 'Zonas atendidas' : 'Regiões atendidas' ?></a></div></div>
     <div class="footer-col"><h4><?= e(t('nav.contact')) ?></h4><div class="footer-contact-item"><i class="fa-solid fa-phone"></i><span>81 981547659</span></div><div class="footer-contact-item"><i class="fa-brands fa-whatsapp"></i><span>81 981547659</span></div><div class="footer-contact-item"><i class="fa-solid fa-envelope"></i><span>contato@jotaimoveis.com.py</span></div></div>
