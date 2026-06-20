@@ -28,7 +28,6 @@ $cardsDashboard = [
     ['valor' => $contagens['imoveis_alugados'] ?? 0, 'rotulo' => 'Alugados', 'icone' => 'fa-key'],
     ['valor' => $contagens['imoveis_reservados'] ?? 0, 'rotulo' => 'Reservados', 'icone' => 'fa-clock'],
     ['valor' => $contagens['total_clientes'] ?? 0, 'rotulo' => 'Clientes / leads', 'icone' => 'fa-user-tie'],
-    ['valor' => $contagens['total_corretores'] ?? 0, 'rotulo' => 'Corretores', 'icone' => 'fa-users'],
     ['valor' => $contagens['total_contatos'] ?? 0, 'rotulo' => 'Contatos recebidos', 'icone' => 'fa-envelope'],
 ];
 
@@ -49,8 +48,10 @@ $rotuloStatus = static function (string $status): string {
 };
 $dataAtualizacaoDashboard = (new DateTimeImmutable('now', new DateTimeZone('America/Asuncion')))->format('d/m/Y');
 
-$abaAdmin = ($_GET['aba'] ?? '') === 'imoveis' ? 'imoveis' : 'dashboard';
+$abaSolicitada = (string) ($_GET['aba'] ?? 'dashboard');
+$abaAdmin = in_array($abaSolicitada, ['dashboard', 'imoveis', 'clientes', 'relatorios', 'configuracoes'], true) ? $abaSolicitada : 'dashboard';
 $acaoImovel = in_array($_GET['acao'] ?? '', ['novo', 'editar'], true) ? $_GET['acao'] : '';
+$acaoCliente = in_array($_GET['acao'] ?? '', ['novo', 'editar'], true) ? $_GET['acao'] : '';
 $mensagemFlash = consumirMensagemFlash();
 $filtrosImoveis = [
     'busca' => trim((string) ($_GET['busca'] ?? '')),
@@ -64,7 +65,15 @@ $imoveisAdmin = [];
 $opcoesFiltros = ['regiao' => [], 'tipo' => [], 'faculdade_proxima' => []];
 $imovelEdicao = null;
 $fotosImovelEdicao = [];
+$videosImovelEdicao = [];
 $erroImoveis = false;
+$contatosAdmin = [];
+$erroContatos = false;
+$clientesAdmin = [];
+$clienteEdicao = null;
+$erroClientes = false;
+$imagemHeroAtual = imagemHeroPadrao();
+$erroConfiguracoes = false;
 
 if ($abaAdmin === 'imoveis') {
     try {
@@ -80,6 +89,7 @@ if ($abaAdmin === 'imoveis') {
                 redirecionar('admin.php?aba=imoveis');
             }
             $fotosImovelEdicao = obterFotosImovel($pdo, (int) $imovelEdicao['id']);
+            $videosImovelEdicao = obterVideosImovel($pdo, (int) $imovelEdicao['id']);
         }
     } catch (Throwable $erro) {
         error_log('Erro ao carregar imóveis no painel: ' . $erro->getMessage());
@@ -87,8 +97,48 @@ if ($abaAdmin === 'imoveis') {
     }
 }
 
+if ($abaAdmin === 'relatorios') {
+    try {
+        $contatosAdmin = listarContatosAdmin(conectarBanco());
+    } catch (Throwable $erro) {
+        error_log('Erro ao carregar contatos no painel: ' . $erro->getMessage());
+        $erroContatos = true;
+    }
+}
+
+if ($abaAdmin === 'clientes') {
+    try {
+        $pdo = conectarBanco();
+        $clientesAdmin = listarClientesAdmin($pdo);
+
+        if ($acaoCliente === 'editar') {
+            $idCliente = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+            $clienteEdicao = $idCliente ? obterClienteAdmin($pdo, $idCliente) : null;
+            if ($clienteEdicao === null) {
+                definirMensagemFlash('erro', 'Cliente não encontrado.');
+                redirecionar('admin.php?aba=clientes');
+            }
+        }
+    } catch (Throwable $erro) {
+        error_log('Erro ao carregar clientes no painel: ' . $erro->getMessage());
+        $erroClientes = true;
+    }
+}
+
+if ($abaAdmin === 'configuracoes') {
+    try {
+        $imagemHeroAtual = obterImagemHero(conectarBanco()) ?? $imagemHeroAtual;
+    } catch (Throwable $erro) {
+        error_log('Erro ao carregar configurações do painel: ' . $erro->getMessage());
+        $erroConfiguracoes = true;
+    }
+}
+
 $valorImovel = static function (string $campo, mixed $padrao = '') use (&$imovelEdicao): mixed {
     return $imovelEdicao[$campo] ?? $padrao;
+};
+$valorCliente = static function (string $campo, mixed $padrao = '') use (&$clienteEdicao): mixed {
+    return $clienteEdicao[$campo] ?? $padrao;
 };
 ?>
 <!DOCTYPE html>
@@ -172,14 +222,208 @@ $valorImovel = static function (string $campo, mixed $padrao = '') use (&$imovel
       <nav class="admin-nav">
         <a href="admin.php" class="<?= $abaAdmin === 'dashboard' ? 'active' : '' ?>"><i class="fa-solid fa-gauge"></i> Dashboard</a>
         <a href="admin.php?aba=imoveis" class="<?= $abaAdmin === 'imoveis' ? 'active' : '' ?>"><i class="fa-solid fa-building"></i> Imóveis</a>
-        <a href="#" onclick="adminTab(this,'corretores')"><i class="fa-solid fa-users"></i> Corretores</a>
-        <a href="#" onclick="adminTab(this,'clientes')"><i class="fa-solid fa-user-tie"></i> Clientes</a>
-        <a href="#" onclick="adminTab(this,'fotos')"><i class="fa-solid fa-images"></i> Fotos</a>
-        <a href="#" onclick="adminTab(this,'relatorios')"><i class="fa-solid fa-chart-bar"></i> Relatórios</a>
-        <a href="#" onclick="adminTab(this,'config')"><i class="fa-solid fa-gear"></i> Configurações</a>
+        <a href="admin.php?aba=clientes" class="<?= $abaAdmin === 'clientes' ? 'active' : '' ?>"><i class="fa-solid fa-user-tie"></i> Clientes</a>
+        <a href="admin.php?aba=relatorios" class="<?= $abaAdmin === 'relatorios' ? 'active' : '' ?>"><i class="fa-solid fa-chart-bar"></i> Relatórios</a>
+        <a href="admin.php?aba=configuracoes" class="<?= $abaAdmin === 'configuracoes' ? 'active' : '' ?>"><i class="fa-solid fa-gear"></i> Configurações</a>
       </nav>
     </aside>
     <template id="admin-dashboard-template">
+      <?php if ($abaAdmin === 'clientes'): ?>
+        <div class="admin-section-heading">
+          <div>
+            <h2 class="admin-page-title">Gerenciar clientes</h2>
+            <p class="admin-updated-at"><?= count($clientesAdmin) ?> cliente(s) cadastrado(s)</p>
+          </div>
+          <a href="admin.php?aba=clientes&amp;acao=novo" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Cadastrar cliente</a>
+        </div>
+
+        <?php if ($mensagemFlash): ?>
+          <div class="admin-flash admin-flash-<?= e($mensagemFlash['tipo']) ?>" role="alert">
+            <i class="fa-solid <?= $mensagemFlash['tipo'] === 'sucesso' ? 'fa-circle-check' : 'fa-circle-exclamation' ?>"></i>
+            <?= e($mensagemFlash['mensagem']) ?>
+          </div>
+        <?php endif; ?>
+
+        <?php if ($erroClientes): ?>
+          <div class="admin-data-alert"><i class="fa-solid fa-circle-exclamation"></i> Não foi possível carregar os clientes.</div>
+        <?php endif; ?>
+
+        <?php if ($acaoCliente === 'novo' || $acaoCliente === 'editar'): ?>
+          <form action="salvar_cliente.php" method="post" class="contact-form admin-property-form">
+            <?= campoCsrf() ?>
+            <?php if ($clienteEdicao): ?><input type="hidden" name="id" value="<?= (int) $clienteEdicao['id'] ?>"><?php endif; ?>
+
+            <div class="admin-form-heading">
+              <div>
+                <h3><?= $clienteEdicao ? 'Editar cliente #' . (int) $clienteEdicao['id'] : 'Cadastrar cliente' ?></h3>
+                <p>Preencha os dados de contato e acompanhamento.</p>
+              </div>
+              <a href="admin.php?aba=clientes" class="btn btn-ghost"><i class="fa-solid fa-xmark"></i> Fechar</a>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group"><label for="cliente-nome">Nome *</label><input id="cliente-nome" name="nome" maxlength="150" value="<?= e($valorCliente('nome')) ?>" required></div>
+              <div class="form-group"><label for="cliente-telefone">Telefone *</label><input id="cliente-telefone" name="telefone" maxlength="50" value="<?= e($valorCliente('telefone')) ?>" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="cliente-email">E-mail</label><input id="cliente-email" name="email" type="email" maxlength="160" value="<?= e($valorCliente('email')) ?>"></div>
+              <div class="form-group"><label for="cliente-documento">Documento</label><input id="cliente-documento" name="documento" maxlength="80" value="<?= e($valorCliente('documento')) ?>"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="cliente-interesse">Interesse</label><input id="cliente-interesse" name="interesse" maxlength="160" value="<?= e($valorCliente('interesse')) ?>"></div>
+              <div class="form-group"><label for="cliente-status">Status *</label><select id="cliente-status" name="status" required>
+                <?php foreach (['novo' => 'Novo', 'em_atendimento' => 'Em atendimento', 'ativo' => 'Ativo', 'inativo' => 'Inativo'] as $codigo => $rotulo): ?>
+                  <option value="<?= e($codigo) ?>" <?= $valorCliente('status', 'novo') === $codigo ? 'selected' : '' ?>><?= e($rotulo) ?></option>
+                <?php endforeach; ?>
+              </select></div>
+            </div>
+            <div class="form-group"><label for="cliente-observacoes">Observações</label><textarea id="cliente-observacoes" name="observacoes" maxlength="5000"><?= e($valorCliente('observacoes')) ?></textarea></div>
+
+            <div class="admin-form-actions">
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> <?= $clienteEdicao ? 'Atualizar cliente' : 'Cadastrar cliente' ?></button>
+              <a href="admin.php?aba=clientes" class="btn btn-outline">Cancelar</a>
+            </div>
+          </form>
+        <?php endif; ?>
+
+        <div class="admin-table-wrap">
+          <?php if ($clientesAdmin): ?>
+            <div class="admin-table-scroll">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Nome</th><th>Contato</th><th>Documento</th><th>Interesse</th><th>Status</th><th>Observações</th><th>Cadastro</th><th>Atualização</th><th>Ações</th></tr></thead>
+                <tbody>
+                  <?php foreach ($clientesAdmin as $cliente): ?>
+                    <tr>
+                      <td>#<?= (int) $cliente['id'] ?></td>
+                      <td class="admin-cell-title"><?= e($cliente['nome']) ?></td>
+                      <td><?= e($cliente['telefone']) ?><br><?= e($cliente['email'] ?: '-') ?></td>
+                      <td><?= e($cliente['documento'] ?: '-') ?></td>
+                      <td><?= e($cliente['interesse'] ?: '-') ?></td>
+                      <td><span class="status-badge <?= e($classeStatus($cliente['status'])) ?>"><?= e($rotuloStatus($cliente['status'])) ?></span></td>
+                      <td style="min-width:180px;white-space:normal"><?= nl2br(e($cliente['observacoes'] ?: '-')) ?></td>
+                      <td><?= e(formatarDataHoraPainel($cliente['criado_em'])) ?></td>
+                      <td><?= e(formatarDataHoraPainel($cliente['atualizado_em'])) ?></td>
+                      <td><div class="admin-row-actions">
+                        <a href="admin.php?aba=clientes&amp;acao=editar&amp;id=<?= (int) $cliente['id'] ?>" class="btn btn-ghost" aria-label="Editar <?= e($cliente['nome']) ?>"><i class="fa-solid fa-pen"></i></a>
+                        <form action="excluir_cliente.php" method="post" onsubmit="return confirm('Excluir este cliente? Esta ação não pode ser desfeita.')">
+                          <?= campoCsrf() ?>
+                          <input type="hidden" name="id" value="<?= (int) $cliente['id'] ?>">
+                          <button type="submit" class="btn btn-ghost admin-delete-button" aria-label="Excluir <?= e($cliente['nome']) ?>"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                      </div></td>
+                    </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+            </div>
+          <?php else: ?>
+            <p class="admin-empty-state">Nenhum cliente cadastrado ainda.</p>
+          <?php endif; ?>
+        </div>
+      <?php elseif ($abaAdmin === 'configuracoes'): ?>
+        <div class="admin-section-heading">
+          <div>
+            <h2 class="admin-page-title">Configurações</h2>
+            <p class="admin-updated-at">Imagem principal da página inicial</p>
+          </div>
+        </div>
+
+        <?php if ($mensagemFlash): ?>
+          <div class="admin-flash admin-flash-<?= e($mensagemFlash['tipo']) ?>" role="alert">
+            <i class="fa-solid <?= $mensagemFlash['tipo'] === 'sucesso' ? 'fa-circle-check' : 'fa-circle-exclamation' ?>"></i>
+            <?= e($mensagemFlash['mensagem']) ?>
+          </div>
+        <?php endif; ?>
+
+        <?php if ($erroConfiguracoes): ?>
+          <div class="admin-data-alert"><i class="fa-solid fa-circle-exclamation"></i> Não foi possível carregar a imagem atual.</div>
+        <?php endif; ?>
+
+        <form action="salvar_configuracoes.php" method="post" enctype="multipart/form-data" class="contact-form admin-property-form">
+          <?= campoCsrf() ?>
+          <div class="admin-form-heading">
+            <div>
+              <h3>Imagem atual da home</h3>
+            </div>
+          </div>
+
+          <div class="admin-current-image">
+            <img src="<?= e($imagemHeroAtual) ?>" alt="Imagem principal atual da página inicial">
+          </div>
+
+          <div class="form-group">
+            <label for="imagem-hero">Nova imagem *</label>
+            <input id="imagem-hero" name="imagem_hero" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
+            <small class="admin-field-help">JPG, PNG ou WEBP, até 5 MB.</small>
+          </div>
+
+          <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Salvar imagem</button>
+          </div>
+        </form>
+      <?php elseif ($abaAdmin === 'relatorios'): ?>
+        <div class="admin-section-heading">
+          <div>
+            <h2 class="admin-page-title">Relatórios de contatos</h2>
+            <p class="admin-updated-at"><?= count($contatosAdmin) ?> contato(s) recebido(s)</p>
+          </div>
+        </div>
+
+        <?php if ($mensagemFlash): ?>
+          <div class="admin-flash admin-flash-<?= e($mensagemFlash['tipo']) ?>" role="alert">
+            <i class="fa-solid <?= $mensagemFlash['tipo'] === 'sucesso' ? 'fa-circle-check' : 'fa-circle-exclamation' ?>"></i>
+            <?= e($mensagemFlash['mensagem']) ?>
+          </div>
+        <?php endif; ?>
+
+        <?php if ($erroContatos): ?>
+          <div class="admin-data-alert"><i class="fa-solid fa-circle-exclamation"></i> Não foi possível carregar os contatos.</div>
+        <?php endif; ?>
+
+        <div class="admin-table-wrap">
+          <?php if ($contatosAdmin): ?>
+            <div class="admin-table-scroll">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Contato</th><th>Assunto / interesse</th><th>Mensagem</th><th>Tipo</th><th>Reunião</th><th>Enviado em</th><th>Status</th><th>Ações</th></tr></thead>
+                <tbody>
+                  <?php foreach ($contatosAdmin as $contato): ?>
+                    <tr>
+                      <td>#<?= (int) $contato['id'] ?></td>
+                      <td><strong><?= e($contato['nome']) ?></strong><br><?= e($contato['telefone'] ?: '-') ?><br><?= e($contato['email'] ?: '-') ?></td>
+                      <td><?= e($contato['assunto'] ?: '-') ?><br><small><?= e($contato['interesse'] ?: '-') ?></small></td>
+                      <td style="min-width:220px;white-space:normal"><?= nl2br(e($contato['mensagem'])) ?></td>
+                      <td><?= e($contato['tipo_contato'] ?: '-') ?></td>
+                      <td><?= e($contato['data_reuniao'] ? formatarDataPainel($contato['data_reuniao']) : '-') ?><br><?= e($contato['horario_reuniao'] ?: '') ?></td>
+                      <td><?= e(formatarDataHoraPainel($contato['criado_em'])) ?></td>
+                      <td>
+                        <form action="atualizar_status_contato.php" method="post">
+                          <?= campoCsrf() ?>
+                          <input type="hidden" name="id" value="<?= (int) $contato['id'] ?>">
+                          <select name="status" aria-label="Status do contato #<?= (int) $contato['id'] ?>">
+                            <?php foreach (['novo' => 'Novo', 'em_atendimento' => 'Em atendimento', 'concluido' => 'Concluído'] as $codigo => $rotulo): ?>
+                              <option value="<?= e($codigo) ?>" <?= $contato['status'] === $codigo ? 'selected' : '' ?>><?= e($rotulo) ?></option>
+                            <?php endforeach; ?>
+                          </select>
+                          <button type="submit" class="btn btn-ghost">Atualizar</button>
+                        </form>
+                      </td>
+                      <td>
+                        <form action="excluir_contato.php" method="post" onsubmit="return confirm('Excluir este contato? Esta ação não pode ser desfeita.')">
+                          <?= campoCsrf() ?>
+                          <input type="hidden" name="id" value="<?= (int) $contato['id'] ?>">
+                          <button type="submit" class="btn btn-ghost admin-delete-button" aria-label="Excluir contato de <?= e($contato['nome']) ?>"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                      </td>
+                    </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+            </div>
+          <?php else: ?>
+            <p class="admin-empty-state">Nenhum contato recebido ainda.</p>
+          <?php endif; ?>
+        </div>
+      <?php else: ?>
       <h2 class="admin-page-title">Visão Geral</h2>
       <p class="admin-updated-at">Atualizado em <?= e($dataAtualizacaoDashboard) ?></p>
 
@@ -246,6 +490,7 @@ $valorImovel = static function (string $campo, mixed $padrao = '') use (&$imovel
           <p class="admin-empty-state">Nenhum contato recebido ainda.</p>
         <?php endif; ?>
       </div>
+      <?php endif; ?>
     </template>
     <template id="admin-imoveis-template">
       <div class="admin-section-heading">
@@ -327,6 +572,34 @@ $valorImovel = static function (string $campo, mixed $padrao = '') use (&$imovel
           <?php if ($imovelEdicao && $valorImovel('imagem_principal')): ?>
             <div class="admin-current-image"><span>Imagem principal atual</span><img src="<?= e($valorImovel('imagem_principal')) ?>" alt="Imagem principal atual"></div>
           <?php endif; ?>
+
+          <section class="admin-video-section">
+            <div class="admin-table-head">
+              <div><h3>Vídeos do imóvel</h3><small class="admin-field-help">Adicione links do YouTube, Instagram, TikTok, Google Drive ou outra URL de vídeo.</small></div>
+            </div>
+
+            <?php if ($videosImovelEdicao): ?>
+              <div class="admin-video-existing-list">
+                <?php foreach ($videosImovelEdicao as $video): ?>
+                  <div class="admin-video-row existing">
+                    <input type="hidden" name="videos_existentes[<?= (int) $video['id'] ?>][id]" value="<?= (int) $video['id'] ?>">
+                    <div class="form-group"><label for="video-titulo-<?= (int) $video['id'] ?>">Título</label><input id="video-titulo-<?= (int) $video['id'] ?>" name="videos_existentes[<?= (int) $video['id'] ?>][titulo]" maxlength="160" value="<?= e($video['titulo']) ?>"></div>
+                    <div class="form-group admin-video-url"><label for="video-url-<?= (int) $video['id'] ?>">URL</label><input id="video-url-<?= (int) $video['id'] ?>" name="videos_existentes[<?= (int) $video['id'] ?>][url]" type="url" maxlength="2048" value="<?= e($video['url']) ?>"></div>
+                    <label class="admin-video-remove"><input type="checkbox" name="videos_existentes[<?= (int) $video['id'] ?>][remover]" value="1"> Remover</label>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+
+            <div class="admin-video-new-list">
+              <?php for ($indiceVideo = 0; $indiceVideo < 3; $indiceVideo++): ?>
+                <div class="admin-video-row">
+                  <div class="form-group"><label for="novo-video-titulo-<?= $indiceVideo ?>">Título <?= $indiceVideo + 1 ?></label><input id="novo-video-titulo-<?= $indiceVideo ?>" name="videos_novos[<?= $indiceVideo ?>][titulo]" maxlength="160" placeholder="Ex.: Tour pelo apartamento"></div>
+                  <div class="form-group admin-video-url"><label for="novo-video-url-<?= $indiceVideo ?>">URL do vídeo</label><input id="novo-video-url-<?= $indiceVideo ?>" name="videos_novos[<?= $indiceVideo ?>][url]" type="url" maxlength="2048" placeholder="https://..."></div>
+                </div>
+              <?php endfor; ?>
+            </div>
+          </section>
 
           <div class="admin-form-actions">
             <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> <?= $imovelEdicao ? 'Atualizar imóvel' : 'Cadastrar imóvel' ?></button>

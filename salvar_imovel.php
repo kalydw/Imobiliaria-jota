@@ -109,6 +109,47 @@ try {
         'longitude' => $coordenada('longitude', -180, 180),
     ];
 
+    $videosExistentesInformados = $_POST['videos_existentes'] ?? [];
+    $videosNovosInformados = $_POST['videos_novos'] ?? [];
+    if (!is_array($videosExistentesInformados) || !is_array($videosNovosInformados)
+        || count($videosExistentesInformados) > 50 || count($videosNovosInformados) > 10) {
+        throw new InvalidArgumentException('A lista de vídeos enviada é inválida.');
+    }
+
+    $videosExistentes = [];
+    foreach ($videosExistentesInformados as $videoInformado) {
+        if (!is_array($videoInformado)) {
+            throw new InvalidArgumentException('Os dados de um vídeo são inválidos.');
+        }
+        $videoId = filter_var($videoInformado['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$videoId) {
+            throw new InvalidArgumentException('Vídeo inválido.');
+        }
+        if (($videoInformado['remover'] ?? '') === '1') {
+            $videosExistentes[] = ['id' => (int) $videoId, 'remover' => true];
+            continue;
+        }
+
+        $video = normalizarVideoImovel(
+            (string) ($videoInformado['titulo'] ?? ''),
+            (string) ($videoInformado['url'] ?? '')
+        );
+        $videosExistentes[] = ['id' => (int) $videoId, 'remover' => false] + $video;
+    }
+
+    $videosNovos = [];
+    foreach ($videosNovosInformados as $videoInformado) {
+        if (!is_array($videoInformado)) {
+            throw new InvalidArgumentException('Os dados de um vídeo são inválidos.');
+        }
+        $tituloVideo = trim((string) ($videoInformado['titulo'] ?? ''));
+        $urlVideo = trim((string) ($videoInformado['url'] ?? ''));
+        if ($tituloVideo === '' && $urlVideo === '') {
+            continue;
+        }
+        $videosNovos[] = normalizarVideoImovel($tituloVideo, $urlVideo);
+    }
+
     $pdo = conectarBanco();
     $imovelAtual = null;
     if ($id) {
@@ -170,6 +211,49 @@ try {
     $inserirFoto = $pdo->prepare('INSERT INTO imovel_fotos (imovel_id, caminho, ordem) VALUES (:imovel_id, :caminho, :ordem)');
     foreach ($fotosNovas as $foto) {
         $inserirFoto->execute(['imovel_id' => $imovelId, 'caminho' => $foto, 'ordem' => ++$ordem]);
+    }
+
+    if ($id) {
+        $atualizarVideo = $pdo->prepare(
+            'UPDATE imovel_videos
+             SET titulo = :titulo, url = :url, tipo = :tipo
+             WHERE id = :video_id AND imovel_id = :imovel_id'
+        );
+        $excluirVideo = $pdo->prepare(
+            'DELETE FROM imovel_videos WHERE id = :video_id AND imovel_id = :imovel_id'
+        );
+        foreach ($videosExistentes as $video) {
+            if ($video['remover']) {
+                $excluirVideo->execute(['video_id' => $video['id'], 'imovel_id' => $imovelId]);
+                continue;
+            }
+            $atualizarVideo->execute([
+                'titulo' => $video['titulo'],
+                'url' => $video['url'],
+                'tipo' => $video['tipo'],
+                'video_id' => $video['id'],
+                'imovel_id' => $imovelId,
+            ]);
+        }
+    }
+
+    $consultaOrdemVideo = $pdo->prepare(
+        'SELECT COALESCE(MAX(ordem), 0) FROM imovel_videos WHERE imovel_id = :imovel_id'
+    );
+    $consultaOrdemVideo->execute(['imovel_id' => $imovelId]);
+    $ordemVideo = (int) $consultaOrdemVideo->fetchColumn();
+    $inserirVideo = $pdo->prepare(
+        'INSERT INTO imovel_videos (imovel_id, titulo, url, tipo, ordem)
+         VALUES (:imovel_id, :titulo, :url, :tipo, :ordem)'
+    );
+    foreach ($videosNovos as $video) {
+        $inserirVideo->execute([
+            'imovel_id' => $imovelId,
+            'titulo' => $video['titulo'],
+            'url' => $video['url'],
+            'tipo' => $video['tipo'],
+            'ordem' => ++$ordemVideo,
+        ]);
     }
 
     $pdo->commit();

@@ -1,27 +1,32 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/php/lang.php';
 require_once __DIR__ . '/php/conexao.php';
 require_once __DIR__ . '/php/funcoes.php';
+require_once __DIR__ . '/php/auth.php';
+
+$adminLogado = estaLogado();
 
 $destaques = [];
-$opcoesHome = ['regiao' => [], 'faculdade_proxima' => [], 'tipo' => []];
 $erroDestaques = false;
+$imagemHero = imagemHeroPadrao();
 try {
     $pdo = conectarBanco();
     $destaques = listarDestaquesPublicos($pdo, 3);
-    $opcoesHome = obterOpcoesCatalogo($pdo);
+    $imagemHero = obterImagemHero($pdo) ?? $imagemHero;
 } catch (Throwable $erro) {
     error_log('Erro ao carregar imóveis da home: ' . $erro->getMessage());
     $erroDestaques = true;
 }
 ?>
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="<?= e(idiomaHtml()) ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Encontre apartamentos para alugar em Ciudad del Este, Paraguai. Opções próximas às principais faculdades, hospitais e regiões mais procuradas por estudantes.">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('jota-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
+<meta name="description" content="<?= e(t('home.description')) ?>">
 <meta name="keywords" content="apartamentos Ciudad del Este, aluguel Paraguai, apartamentos para estudantes, UCP, Universidad del Este, UNINTER, Região do Lago, Avenida São José, Plaza City">
 <meta name="author" content="Jota Imóveis">
 <meta property="og:title" content="Jota Imóveis - Apartamentos para Alugar em Ciudad del Este">
@@ -29,7 +34,10 @@ try {
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jotaimoveis.com.py">
 <meta property="og:image" content="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200">
-<title>Jota Imóveis | Apartamentos para Alugar em Ciudad del Este</title>
+<title><?= e(t('home.title')) ?></title>
+<link rel="alternate" hreflang="pt-BR" href="<?= e(urlHreflang('pt')) ?>">
+<link rel="alternate" hreflang="es" href="<?= e(urlHreflang('es')) ?>">
+<link rel="alternate" hreflang="x-default" href="<?= e(urlHreflang('pt')) ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -48,254 +56,180 @@ try {
 <header id="header">
   <div class="container">
     <div class="header-inner">
-      <a href="index.php" class="logo">
+      <a href="<?= e(urlComIdioma('index.php')) ?>" class="logo">
         <div class="logo-icon">J</div>
         <div class="logo-text">Jota <span>Imóveis</span></div>
       </a>
       <nav class="nav-links">
-        <a href="index.php" class="active" id="nav-home">Início</a>
-        <a href="catalogo.php" id="nav-catalog">Apartamentos</a>
-        <a href="regioes.php">Regiões</a>
-        <a href="contato.php" id="nav-contact">Contato</a>
+        <a href="<?= e(urlComIdioma('index.php')) ?>" class="active" id="nav-home"><?= e(t('nav.home')) ?></a>
+        <a href="<?= e(urlComIdioma('catalogo.php')) ?>" id="nav-catalog"><?= e(t('nav.properties')) ?></a>
+        <a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a>
+        <a href="<?= e(urlComIdioma('contato.php')) ?>" id="nav-contact"><?= e(t('nav.contact')) ?></a>
       </nav>
+      <div class="language-switcher" aria-label="Idioma"><a href="<?= e(urlTrocarIdioma('pt')) ?>" class="<?= idiomaAtual() === 'pt' ? 'active' : '' ?>" lang="pt">PT</a><span>|</span><a href="<?= e(urlTrocarIdioma('es')) ?>" class="<?= idiomaAtual() === 'es' ? 'active' : '' ?>" lang="es">ES</a></div>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="<?= e(t('theme.activate_dark')) ?>" aria-pressed="false"><i class="fa-solid fa-moon"></i><span><?= e(t('theme.dark')) ?></span></button>
       <button class="mobile-toggle" onclick="toggleMobile()" aria-label="Menu">
         <span></span><span></span><span></span>
       </button>
     </div>
   </div>
   <nav class="mobile-menu" id="mobile-menu">
-    <a href="index.php">Início</a>
-    <a href="catalogo.php">Apartamentos</a>
-    <a href="regioes.php">Regiões</a>
-    <a href="contato.php">Contato</a>
+    <a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a>
+    <a href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= e(t('nav.properties')) ?></a>
+    <a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a>
+    <a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a>
   </nav>
 </header>
 <main id="page-home">
 
 <!-- HERO -->
-<section id="hero">
-  <div class="hero-bg"></div>
+<section id="hero" class="home-welcome-hero">
+  <div class="hero-bg" style="background-image:url('<?= e($imagemHero) ?>')"></div>
   <div class="hero-overlay"></div>
-  <div class="container">
+  <div class="container container-wide home-hero-layout">
     <div class="hero-content">
-      <div class="hero-tag">Apartamentos para estudantes em Ciudad del Este</div>
-      <h1 class="hero-title">Encontre seu apartamento ideal em Ciudad del Este</h1>
-      <p class="hero-sub">Aluguéis próximos às principais faculdades, hospitais e regiões mais procuradas por estudantes.</p>
+      <div class="hero-tag"><?= e(t('home.hero_tag')) ?></div>
+      <h1 class="hero-title"><?= e(t('home.hero_title_before')) ?> <span>Ciudad del Este</span> <?= e(t('home.hero_title_after')) ?></h1>
+      <p class="hero-sub"><?= e(t('home.hero_sub')) ?></p>
       <div class="hero-actions">
-        <button class="btn btn-primary" onclick="showPage('catalog')"><i class="fa-solid fa-search"></i> Ver apartamentos</button>
-        <a class="btn btn-outline-white" href="https://wa.me/595215550100" target="_blank"><i class="fa-brands fa-whatsapp"></i> Falar no WhatsApp</a>
+        <a class="btn btn-primary" href="<?= e(urlComIdioma('catalogo.php')) ?>"><i class="fa-solid fa-building"></i> <?= e(t('home.available')) ?></a>
+        <a class="btn btn-outline-white" href="https://wa.me/595215550100" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= e(t('common.whatsapp')) ?></a>
+        <a class="btn home-hero-regions" href="<?= e(urlComIdioma('regioes.php')) ?>"><i class="fa-solid fa-map-location-dot"></i> <?= e(t('home.regions')) ?></a>
       </div>
-      <div class="hero-stats">
-        <div class="hero-stat"><strong>500+</strong><span>Apartamentos disponíveis</span></div>
-        <div class="hero-stat"><strong>1.200+</strong><span>Estudantes atendidos</span></div>
-        <div class="hero-stat"><strong>15</strong><span>Regiões estratégicas</span></div>
-        <div class="hero-stat"><strong>98%</strong><span>Atendimento via WhatsApp</span></div>
+      <div class="hero-assurances">
+        <span><i class="fa-solid fa-check"></i> <?= e(t('home.objective')) ?></span>
+        <span><i class="fa-solid fa-check"></i> <?= e(t('home.direct')) ?></span>
+        <span><i class="fa-solid fa-check"></i> <?= e(t('home.calm')) ?></span>
       </div>
     </div>
+    <aside class="home-hero-guide">
+      <div class="home-hero-guide-icon"><i class="fa-solid fa-key"></i></div>
+      <span><?= e(t('home.start')) ?></span>
+      <h2><?= e(t('home.direct_title')) ?></h2>
+      <nav aria-label="Atalhos para encontrar um imóvel">
+        <a href="<?= e(urlComIdioma('catalogo.php')) ?>"><i class="fa-solid fa-building"></i><span><?= e(t('home.options')) ?></span><i class="fa-solid fa-arrow-right"></i></a>
+        <a href="<?= e(urlComIdioma('regioes.php')) ?>"><i class="fa-solid fa-map-location-dot"></i><span><?= e(t('home.strategic_regions')) ?></span><i class="fa-solid fa-arrow-right"></i></a>
+        <a href="https://wa.me/595215550100" target="_blank"><i class="fa-brands fa-whatsapp"></i><span><?= e(t('common.whatsapp')) ?></span><i class="fa-solid fa-arrow-right"></i></a>
+      </nav>
+    </aside>
   </div>
-  <div class="hero-scroll" onclick="scrollTo('search-section')">
+  <div class="hero-scroll" onclick="scrollTo('home-welcome')">
     <div class="hero-scroll-line"></div>
-    <span>Explore</span>
+    <span><?= e(t('home.explore')) ?></span>
   </div>
 </section>
 
-<!-- SEARCH -->
-<section id="search-section">
-  <div class="container">
-    <div class="search-tabs">
-      <div class="search-tab active">Pesquisa</div>
+<!-- WELCOME -->
+<section class="section home-welcome-section" id="home-welcome">
+  <div class="container container-wide home-welcome-grid">
+    <div class="home-welcome-copy">
+      <div class="section-tag"><?= e(t('home.welcome_tag')) ?></div>
+      <h2 class="section-title"><?= e(t('home.hero_tag')) ?></h2>
+      <p class="section-sub"><?= e(t('home.welcome_text')) ?></p>
+      <a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="home-text-link"><?= e(t('home.full_catalog')) ?> <i class="fa-solid fa-arrow-right"></i></a>
     </div>
-    <form class="search-form" method="get" action="catalogo.php">
-      <div class="search-field">
-        <label for="s-regiao">Região em Ciudad del Este</label>
-        <div class="select-wrap">
-          <select id="s-regiao" name="regiao">
-            <option value="">Todas as regiões</option>
-            <?php foreach ($opcoesHome['regiao'] as $opcao): ?><option value="<?= e($opcao) ?>"><?= e($opcao) ?></option><?php endforeach; ?>
-          </select>
-        </div>
-      </div>
-      <div class="search-field">
-        <label for="s-faculdade">Faculdade próxima</label>
-        <div class="select-wrap">
-          <select id="s-faculdade" name="faculdade_proxima">
-            <option value="">Todas as faculdades</option>
-            <?php foreach ($opcoesHome['faculdade_proxima'] as $opcao): ?><option value="<?= e($opcao) ?>"><?= e($opcao) ?></option><?php endforeach; ?>
-          </select>
-        </div>
-      </div>
-      <div class="search-field">
-        <label for="s-preco">Faixa de Preço</label>
-        <div class="select-wrap">
-          <select id="s-preco" name="faixa_preco">
-            <option value="">Qualquer Preço</option>
-            <option value="0-300">Até USD 300</option>
-            <option value="300-500">USD 300 a 500</option>
-            <option value="500-800">USD 500 a 800</option>
-            <option value="800+">Acima de USD 800</option>
-          </select>
-        </div>
-      </div>
-      <div class="search-field">
-        <label for="s-quartos">Quartos</label>
-        <div class="select-wrap">
-          <select id="s-quartos" name="quartos">
-            <option value="">Qualquer</option>
-            <option value="1">1+ Quarto</option>
-            <option value="2">2+ Quartos</option>
-            <option value="3">3+ Quartos</option>
-            <option value="4">4+ Quartos</option>
-          </select>
-        </div>
-      </div>
-      <button type="submit" class="btn-search"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
-    </form>
+    <div class="home-welcome-points">
+      <article><span>01</span><div><h3><?= e(t('home.understand')) ?></h3><p><?= e(t('home.understand_text')) ?></p></div></article>
+      <article><span>02</span><div><h3><?= e(t('home.compare')) ?></h3><p><?= e(t('home.compare_text')) ?></p></div></article>
+      <article><span>03</span><div><h3><?= e(t('home.talk')) ?></h3><p><?= e(t('home.talk_text')) ?></p></div></article>
+    </div>
   </div>
 </section>
 
-<!-- FACULTIES AND REGIONS -->
-<section class="section">
-  <div class="container">
-    <div style="text-align:center;margin-bottom:40px">
-      <div class="section-tag">Faculdades e regiões</div>
-      <h2 class="section-title" style="margin:0 auto">Encontre apartamentos pela sua faculdade ou região</h2>
-      <p class="section-sub" style="margin:12px auto 0">Escolha uma faculdade ou uma região de Ciudad del Este para ver opções de aluguel mais próximas da sua rotina.</p>
+<!-- HOW WE HELP -->
+<section class="section home-help-section">
+  <div class="container container-wide">
+    <div class="home-help-heading">
+      <div><div class="section-tag"><?= e(t('home.help_tag')) ?></div><h2 class="section-title"><?= e(t('home.help_title')) ?></h2></div>
+      <p><?= e(t('home.help_text')) ?></p>
     </div>
-    <h3 class="quick-group-title">Procurar por faculdade</h3>
-    <div class="faculty-grid">
-      <div class="value-item faculty-card">
-        <div class="value-icon"><i class="fa-solid fa-graduation-cap"></i></div>
-        <div>
-          <div class="value-title">UCP</div>
-          <div class="value-desc">Boa escolha para quem quer ficar perto da UCP, Plaza City e hospital.</div>
-          <button class="btn btn-outline" onclick="showPage('catalog')">Ver opções perto da faculdade</button>
-        </div>
-      </div>
-      <div class="value-item faculty-card">
-        <div class="value-icon"><i class="fa-solid fa-building-columns"></i></div>
-        <div>
-          <div class="value-title">Universidad del Este</div>
-          <div class="value-desc">Opções em pontos práticos para quem estuda na Universidad del Este.</div>
-          <button class="btn btn-outline" onclick="showPage('catalog')">Ver opções perto da faculdade</button>
-        </div>
-      </div>
-      <div class="value-item faculty-card">
-        <div class="value-icon"><i class="fa-solid fa-book-open-reader"></i></div>
-        <div>
-          <div class="value-title">UNINTER</div>
-          <div class="value-desc">Alternativas com acesso facilitado para estudantes da UNINTER.</div>
-          <button class="btn btn-outline" onclick="showPage('catalog')">Ver opções perto da faculdade</button>
-        </div>
-      </div>
-      <div class="value-item faculty-card">
-        <div class="value-icon"><i class="fa-solid fa-location-dot"></i></div>
-        <div>
-          <div class="value-title">Outras faculdades</div>
-          <div class="value-desc">Informe sua faculdade, rotina e orçamento para receber indicações pelo WhatsApp.</div>
-          <a class="btn btn-outline" href="https://wa.me/595215550100" target="_blank">Pedir indicação no WhatsApp</a>
-        </div>
-      </div>
-    </div>
-    <h3 class="quick-group-title">Procurar por região</h3>
-    <div class="faculty-grid">
-      <div class="value-item faculty-card">
-        <div class="value-icon"><i class="fa-solid fa-water"></i></div>
-        <div>
-          <div class="value-title">Região do Lago</div>
-          <div class="value-desc">Área procurada por estudantes pela localização e acesso à rotina do dia a dia.</div>
-          <button class="btn btn-outline" onclick="showPage('catalog')">Ver apartamentos na região</button>
-        </div>
-      </div>
-      <div class="value-item faculty-card">
-        <div class="value-icon"><i class="fa-solid fa-hospital"></i></div>
-        <div>
-          <div class="value-title">Plaza City / UCP</div>
-          <div class="value-desc">Área estratégica para UCP, hospital e serviços próximos.</div>
-          <button class="btn btn-outline" onclick="showPage('catalog')">Ver apartamentos na região</button>
-        </div>
-      </div>
-      <div class="value-item faculty-card">
-        <div class="value-icon"><i class="fa-solid fa-road"></i></div>
-        <div>
-          <div class="value-title">Avenida São José</div>
-          <div class="value-desc">Uma avenida importante para quem busca localização e facilidade de acesso.</div>
-          <button class="btn btn-outline" onclick="showPage('catalog')">Ver apartamentos na região</button>
-        </div>
-      </div>
-      <div class="value-item faculty-card">
-        <div class="value-icon"><i class="fa-solid fa-city"></i></div>
-        <div>
-          <div class="value-title">Centro / regiões próximas</div>
-          <div class="value-desc">Boa opção para quem prioriza comércio, transporte e deslocamento rápido.</div>
-          <button class="btn btn-outline" onclick="showPage('catalog')">Ver apartamentos na região</button>
-        </div>
-      </div>
+    <div class="home-help-grid">
+      <article><div class="home-help-icon"><i class="fa-solid fa-comments"></i></div><span><?= e(t('home.personal')) ?></span><p><?= e(t('home.personal_text')) ?></p></article>
+      <article><div class="home-help-icon"><i class="fa-solid fa-house-circle-check"></i></div><span><?= e(t('home.selected')) ?></span><p><?= e(t('home.selected_text')) ?></p></article>
+      <article><div class="home-help-icon"><i class="fa-solid fa-sliders"></i></div><span><?= e(t('home.easy_search')) ?></span><p><?= e(t('home.easy_search_text')) ?></p></article>
+      <article><div class="home-help-icon"><i class="fa-solid fa-map-location-dot"></i></div><span><?= e(t('home.location')) ?></span><p><?= e(t('home.location_text')) ?></p></article>
     </div>
   </div>
 </section>
 
 <!-- FEATURED PROPERTIES -->
-<section class="section">
-  <div class="container">
+<section class="section home-featured-section">
+  <div class="container container-wide">
     <div class="properties-header">
       <div>
-        <div class="section-tag">Destaques</div>
-        <h2 class="section-title">Apartamentos em Destaque</h2>
+        <div class="section-tag"><?= e(t('home.featured')) ?></div>
+        <h2 class="section-title"><?= e(t('home.featured_title')) ?></h2>
+        <p class="section-sub"><?= e(t('home.featured_text')) ?></p>
+        <div class="home-featured-microcopy"><span><i class="fa-solid fa-camera"></i> <?= e(t('home.photos')) ?></span><span><i class="fa-solid fa-location-dot"></i> <?= e(t('home.region_identified')) ?></span><span><i class="fa-brands fa-whatsapp"></i> <?= e(t('home.direct')) ?></span></div>
       </div>
-      <button class="btn btn-outline" onclick="showPage('catalog')">Ver apartamentos <i class="fa-solid fa-arrow-right"></i></button>
+      <a class="btn btn-outline" href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= e(t('home.all_properties')) ?> <i class="fa-solid fa-arrow-right"></i></a>
     </div>
     <?php if ($erroDestaques): ?>
-      <div class="catalog-empty"><p>Não foi possível carregar os destaques agora.</p></div>
+      <div class="catalog-empty"><p><?= e(t('home.load_error')) ?></p><div class="property-empty-actions"><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="btn btn-outline">Ir para o catálogo</a><a href="https://wa.me/595215550100" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> Falar com a equipe</a></div></div>
     <?php elseif (!$destaques): ?>
-      <div class="catalog-empty"><p>Nenhum imóvel em destaque no momento.</p></div>
+      <div class="catalog-empty"><p><?= e(t('home.no_featured')) ?></p><div class="property-empty-actions"><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="btn btn-outline">Ver catálogo completo</a><a href="https://wa.me/595215550100" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> Pedir orientação</a></div></div>
     <?php else: ?>
-      <div class="properties-grid" id="featured-grid-db"><?php foreach ($destaques as $imovel) echo renderizarCardImovel($imovel); ?></div>
+      <div class="properties-grid" id="featured-grid-db">
+        <?php foreach ($destaques as $imovel) echo renderizarCardImovel($imovel); ?>
+        <?php if (count($destaques) < 3): ?>
+          <aside class="property-support-card"><i class="fa-solid fa-compass"></i><span><?= e(t('home.continue')) ?></span><h3><?= e(t('home.other_options')) ?></h3><p><?= e(t('home.catalog_help')) ?></p><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="btn btn-outline-white"><?= e(t('common.catalog')) ?></a></aside>
+        <?php endif; ?>
+      </div>
     <?php endif; ?>
   </div>
 </section>
 
-<!-- STATS -->
-<div class="stats-section">
-  <div class="container">
-    <div class="stats-grid">
-      <div class="stat-item">
-        <div class="stat-num" data-target="500">0</div>
-        <div class="stat-label">Apartamentos em Carteira</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num" data-target="1200">0</div>
-        <div class="stat-label">Clientes Atendidos</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num" data-target="350">0</div>
-        <div class="stat-label">Aluguéis Orientados</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num" data-target="15">0</div>
-        <div class="stat-label">Anos de Experiência</div>
-      </div>
+<!-- WHY JOTA -->
+<section class="section home-benefits-section">
+  <div class="container container-wide">
+    <div class="home-section-heading">
+      <div class="section-tag"><?= e(t('home.why')) ?></div>
+      <h2 class="section-title"><?= e(t('home.decide')) ?></h2>
+      <p class="section-sub"><?= e(t('home.experience')) ?></p>
+    </div>
+    <div class="home-benefits-grid">
+      <article><div class="home-benefit-icon"><i class="fa-solid fa-location-dot"></i></div><h3><?= e(t('home.location')) ?></h3><p>Região, endereço e referências próximas apresentados de forma clara.</p></article>
+      <article><div class="home-benefit-icon"><i class="fa-solid fa-images"></i></div><h3><?= e(t('home.organized')) ?></h3><p><?= e(t('home.organized_text')) ?></p></article>
+      <article><div class="home-benefit-icon"><i class="fa-brands fa-whatsapp"></i></div><h3><?= e(t('home.easy_contact')) ?></h3><p><?= e(t('home.easy_contact_text')) ?></p></article>
     </div>
   </div>
-</div>
+</section>
 
-<!-- TESTIMONIALS -->
-<section class="section testimonials-section">
-  <div class="container">
-    <div class="section-tag">Depoimentos</div>
-    <h2 class="section-title">O Que Dizem Nossos Clientes</h2>
-    <div class="gold-line"></div>
-    <div class="testimonials-grid" id="testimonials-grid"></div>
+<!-- GUIDANCE -->
+<section class="section home-guidance-section">
+  <div class="container container-wide home-guidance-panel">
+    <div>
+      <div class="section-tag"><?= e(t('home.routines')) ?></div>
+      <h2 class="section-title"><?= e(t('home.moment')) ?></h2>
+      <p class="section-sub"><?= e(t('home.moment_text')) ?></p>
+    </div>
+    <div class="home-guidance-audiences">
+      <span><i class="fa-solid fa-graduation-cap"></i> <?= e(t('home.students')) ?></span>
+      <span><i class="fa-solid fa-people-roof"></i> <?= e(t('home.families')) ?></span>
+      <span><i class="fa-solid fa-briefcase"></i> <?= e(t('home.new_routines')) ?></span>
+    </div>
+  </div>
+</section>
+
+<!-- REGIONS CALLOUT -->
+<section class="section home-regions-section">
+  <div class="container container-wide">
+    <div class="home-regions-callout">
+      <div class="home-regions-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+      <div><div class="section-tag"><?= e(t('home.city')) ?></div><h2><?= e(t('home.choose_region')) ?></h2><p><?= e(t('home.region_summary')) ?></p></div>
+      <a href="<?= e(urlComIdioma('regioes.php')) ?>" class="btn btn-outline"><?= e(t('home.regions')) ?> <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
   </div>
 </section>
 
 <!-- CTA -->
 <div class="cta-banner">
   <div class="container">
-    <h2>Pronto para encontrar seu apartamento em Ciudad del Este?</h2>
-    <p>Informe sua faculdade, região desejada e orçamento para receber indicações de apartamentos próximos à sua rotina.</p>
+    <h2><?= e(t('home.final_title')) ?></h2>
+    <p><?= e(t('home.final_text')) ?></p>
     <div class="cta-buttons">
-      <button class="btn btn-primary" onclick="showPage('catalog')"><i class="fa-solid fa-home"></i> Ver apartamentos</button>
-      <a class="btn btn-outline-white" href="https://wa.me/595215550100" target="_blank"><i class="fa-brands fa-whatsapp"></i> Falar no WhatsApp</a>
+      <a class="btn btn-primary" href="<?= e(urlComIdioma('catalogo.php')) ?>"><i class="fa-solid fa-building"></i> <?= e(t('home.available')) ?></a>
+      <a class="btn btn-outline-white" href="https://wa.me/595215550100" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= e(t('common.whatsapp')) ?></a>
     </div>
   </div>
 </div>
@@ -304,7 +238,7 @@ try {
 <!-- ==================== DETAIL VIEW ==================== -->
 <div id="detail-view">
   <div class="container" style="padding-top:24px;padding-bottom:24px">
-    <button class="btn-back" onclick="closeDetail()"><i class="fa-solid fa-arrow-left"></i> Voltar ao Catálogo</button>
+    <button class="btn-back" onclick="closeDetail()"><i class="fa-solid fa-arrow-left"></i> <?= e(t('common.back_catalog')) ?></button>
   </div>
   <div id="detail-content"></div>
 </div>
@@ -315,11 +249,11 @@ try {
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo" href="index.php">
+        <a class="logo" href="<?= e(urlComIdioma('index.php')) ?>">
           <div class="logo-icon">J</div>
           <div class="logo-text">Jota <span>Imóveis</span></div>
         </a>
-        <p>Aluguel de apartamentos em Ciudad del Este para estudantes e quem busca morar perto de faculdades, hospitais e regiões estratégicas.</p>
+        <p><?= idiomaAtual() === 'es' ? 'Alquiler de apartamentos en Ciudad del Este para estudiantes y quienes desean vivir cerca de universidades, hospitales y zonas estratégicas.' : 'Aluguel de apartamentos em Ciudad del Este para estudantes e quem busca morar perto de faculdades, hospitais e regiões estratégicas.' ?></p>
         <div class="footer-social">
           <a href="#" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
           <a href="#" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
@@ -328,28 +262,28 @@ try {
         </div>
       </div>
       <div class="footer-col">
-        <h4>Navegação</h4>
+        <h4><?= e(t('common.navigation')) ?></h4>
         <div class="footer-links">
-          <a href="index.php">Início</a>
-          <a href="catalogo.php">Catálogo de Apartamentos</a>
-          <a href="catalogo.php">Apartamentos</a>
-          <a href="regioes.php">Regiões</a>
-          <a href="contato.php">Contato</a>
+          <a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a>
+          <a href="<?= e(urlComIdioma('catalogo.php')) ?>">Catálogo de Apartamentos</a>
+          <a href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= e(t('nav.properties')) ?></a>
+          <a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a>
+          <a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a>
         </div>
       </div>
       <div class="footer-col">
-        <h4>Regiões e Perfil</h4>
+        <h4><?= idiomaAtual() === 'es' ? 'Zonas y perfiles' : 'Regiões e Perfil' ?></h4>
         <div class="footer-links">
-          <a href="catalogo.php">Apartamentos para estudantes</a>
-          <a href="catalogo.php">Próximos à UCP</a>
-          <a href="regioes.php">Região do Lago</a>
-          <a href="regioes.php">Plaza City / UCP</a>
-          <a href="regioes.php">Avenida São José</a>
-          <a href="catalogo.php">Próximos à UNINTER</a>
+          <a href="<?= e(urlComIdioma('catalogo.php')) ?>">Apartamentos para estudantes</a>
+          <a href="<?= e(urlComIdioma('catalogo.php')) ?>">Próximos à UCP</a>
+          <a href="<?= e(urlComIdioma('regioes.php')) ?>">Região do Lago</a>
+          <a href="<?= e(urlComIdioma('regioes.php')) ?>">Plaza City / UCP</a>
+          <a href="<?= e(urlComIdioma('regioes.php')) ?>">Avenida São José</a>
+          <a href="<?= e(urlComIdioma('catalogo.php')) ?>">Próximos à UNINTER</a>
         </div>
       </div>
       <div class="footer-col">
-        <h4>Contato</h4>
+        <h4><?= e(t('nav.contact')) ?></h4>
         <div class="footer-contact-item"><i class="fa-solid fa-phone"></i><span>(021) 555-0100</span></div>
         <div class="footer-contact-item"><i class="fa-brands fa-whatsapp"></i><span>+595 21 555-0100</span></div>
         <div class="footer-contact-item"><i class="fa-solid fa-envelope"></i><span>contato@jotaimoveis.com.py</span></div>
@@ -360,10 +294,11 @@ try {
   <div style="border-top:1px solid rgba(255,255,255,0.08);margin-top:0">
     <div class="container">
       <div class="footer-bottom" style="padding:20px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <p style="font-size:13px;color:rgba(255,255,255,0.3)">© 2024 Jota Imóveis. Todos os direitos reservados.</p>
+        <p style="font-size:13px;color:rgba(255,255,255,0.3)"><?= e(t('common.rights')) ?></p>
         <div style="display:flex;gap:16px">
-          <a href="#" style="color:rgba(255,255,255,0.4);font-size:13px">Política de Privacidade</a>
-          <a href="#" style="color:rgba(255,255,255,0.4);font-size:13px">Termos de Uso</a>
+          <a href="<?= $adminLogado ? 'admin.php' : 'login.php' ?>" class="footer-owner-access"><?= e($adminLogado ? t('common.panel') : t('common.owner')) ?></a>
+          <a href="#" style="color:rgba(255,255,255,0.4);font-size:13px"><?= idiomaAtual() === 'es' ? 'Política de Privacidad' : 'Política de Privacidade' ?></a>
+          <a href="#" style="color:rgba(255,255,255,0.4);font-size:13px"><?= idiomaAtual() === 'es' ? 'Términos de Uso' : 'Termos de Uso' ?></a>
         </div>
       </div>
     </div>

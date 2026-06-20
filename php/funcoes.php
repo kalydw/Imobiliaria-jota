@@ -29,6 +29,86 @@ function redirecionar(string $url): void
     exit;
 }
 
+function baseUrlSite(): string
+{
+    if (defined('BASE_URL') && trim((string) BASE_URL) !== '') {
+        return rtrim((string) BASE_URL, '/');
+    }
+
+    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    $esquema = $https ? 'https' : 'http';
+    $host = preg_replace('/[^a-zA-Z0-9.\-:\[\]]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
+    $diretorio = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/')));
+    $diretorio = $diretorio === '/' || $diretorio === '.' ? '' : '/' . trim($diretorio, '/');
+
+    return $esquema . '://' . ($host !== '' ? $host : 'localhost') . $diretorio;
+}
+
+function urlAbsolutaSite(string $caminho): string
+{
+    if (preg_match('#^https?://#i', $caminho)) {
+        return $caminho;
+    }
+
+    return baseUrlSite() . '/' . ltrim($caminho, '/');
+}
+
+function slugLinkCurto(string $texto): string
+{
+    $textoAscii = function_exists('iconv') ? iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $texto) : false;
+    $texto = strtolower($textoAscii !== false ? $textoAscii : $texto);
+    $texto = preg_replace('/[^a-z0-9]+/', '-', $texto);
+    $texto = trim((string) $texto, '-');
+
+    return $texto !== '' ? substr($texto, 0, 55) : 'imovel';
+}
+
+function obterOuCriarCodigoCurto(PDO $pdo, array $imovel): string
+{
+    $imovelId = (int) ($imovel['id'] ?? 0);
+    if ($imovelId < 1) {
+        throw new InvalidArgumentException('Imóvel inválido para compartilhamento.');
+    }
+
+    $buscar = $pdo->prepare('SELECT codigo FROM links_curtos WHERE imovel_id = :imovel_id LIMIT 1');
+    $buscar->execute(['imovel_id' => $imovelId]);
+    $codigoExistente = $buscar->fetchColumn();
+    if (is_string($codigoExistente) && $codigoExistente !== '') {
+        return $codigoExistente;
+    }
+
+    $base = slugLinkCurto((string) ($imovel['titulo'] ?? '') . ' ' . (string) ($imovel['regiao'] ?? ''));
+    $codigoBase = substr($base, 0, 68) . '-' . $imovelId;
+    $inserir = $pdo->prepare(
+        'INSERT INTO links_curtos (imovel_id, codigo) VALUES (:imovel_id, :codigo)'
+    );
+
+    for ($tentativa = 0; $tentativa < 6; $tentativa++) {
+        $sufixo = $tentativa === 0 ? '' : '-' . bin2hex(random_bytes(3));
+        $codigo = substr($codigoBase, 0, 80 - strlen($sufixo)) . $sufixo;
+        try {
+            $inserir->execute(['imovel_id' => $imovelId, 'codigo' => $codigo]);
+            return $codigo;
+        } catch (PDOException $erro) {
+            if ($erro->getCode() !== '23000') {
+                throw $erro;
+            }
+            $buscar->execute(['imovel_id' => $imovelId]);
+            $codigoExistente = $buscar->fetchColumn();
+            if (is_string($codigoExistente) && $codigoExistente !== '') {
+                return $codigoExistente;
+            }
+        }
+    }
+
+    throw new RuntimeException('Não foi possível gerar o link curto.');
+}
+
+function urlCurtaImovel(string $codigo): string
+{
+    return urlAbsolutaSite('s.php?c=' . rawurlencode($codigo));
+}
+
 function obterDadosDashboard(PDO $pdo): array
 {
     $contagens = $pdo->query(
@@ -75,6 +155,76 @@ function formatarDataPainel(?string $data): string
     } catch (Exception) {
         return '-';
     }
+}
+
+function formatarDataHoraPainel(?string $data): string
+{
+    if ($data === null || $data === '') {
+        return '-';
+    }
+
+    try {
+        return (new DateTimeImmutable($data))->format('d/m/Y H:i');
+    } catch (Exception) {
+        return '-';
+    }
+}
+
+function imagemHeroPadrao(): string
+{
+    return 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1600&q=80';
+}
+
+function obterImagemHero(PDO $pdo): ?string
+{
+    $consulta = $pdo->prepare(
+        'SELECT imagem_hero FROM configuracoes ORDER BY id ASC LIMIT 1'
+    );
+    $consulta->execute();
+    $imagem = $consulta->fetchColumn();
+
+    return is_string($imagem) && trim($imagem) !== '' ? trim($imagem) : null;
+}
+
+function listarContatosAdmin(PDO $pdo): array
+{
+    $consulta = $pdo->prepare(
+        'SELECT id, nome, telefone, email, assunto, mensagem, interesse, tipo_contato,
+                data_reuniao, horario_reuniao, status, criado_em
+         FROM contatos
+         ORDER BY criado_em DESC, id DESC'
+    );
+    $consulta->execute();
+
+    return $consulta->fetchAll();
+}
+
+function listarClientesAdmin(PDO $pdo): array
+{
+    $consulta = $pdo->prepare(
+        'SELECT id, nome, telefone, email, documento, interesse, status, observacoes,
+                criado_em, atualizado_em
+         FROM clientes
+         ORDER BY criado_em DESC, id DESC'
+    );
+    $consulta->execute();
+
+    return $consulta->fetchAll();
+}
+
+function obterClienteAdmin(PDO $pdo, int $id): ?array
+{
+    $consulta = $pdo->prepare(
+        'SELECT id, nome, telefone, email, documento, interesse, status, observacoes,
+                criado_em, atualizado_em
+         FROM clientes
+         WHERE id = :id
+         LIMIT 1'
+    );
+    $consulta->execute(['id' => $id]);
+    $cliente = $consulta->fetch();
+
+    return $cliente ?: null;
 }
 
 function listarImoveisAdmin(PDO $pdo, array $filtros = []): array
@@ -147,6 +297,80 @@ function obterFotosImovel(PDO $pdo, int $imovelId): array
     $consulta->execute(['imovel_id' => $imovelId]);
 
     return $consulta->fetchAll();
+}
+
+function obterVideosImovel(PDO $pdo, int $imovelId): array
+{
+    $consulta = $pdo->prepare(
+        'SELECT id, titulo, url, tipo, ordem
+         FROM imovel_videos
+         WHERE imovel_id = :imovel_id
+         ORDER BY ordem, id'
+    );
+    $consulta->execute(['imovel_id' => $imovelId]);
+
+    return $consulta->fetchAll();
+}
+
+function normalizarVideoImovel(string $titulo, string $url): array
+{
+    $titulo = trim($titulo);
+    $url = trim($url);
+
+    if ($titulo === '' || $url === '') {
+        throw new InvalidArgumentException('Preencha o título e a URL de cada vídeo.');
+    }
+    if (mb_strlen($titulo) > 160 || strlen($url) > 2048) {
+        throw new InvalidArgumentException('O título ou a URL do vídeo excede o tamanho permitido.');
+    }
+    if (!filter_var($url, FILTER_VALIDATE_URL)) {
+        throw new InvalidArgumentException('Informe uma URL de vídeo válida.');
+    }
+
+    $partes = parse_url($url);
+    $esquema = strtolower((string) ($partes['scheme'] ?? ''));
+    $host = strtolower((string) ($partes['host'] ?? ''));
+    if (!in_array($esquema, ['http', 'https'], true) || $host === '') {
+        throw new InvalidArgumentException('A URL do vídeo deve usar HTTP ou HTTPS.');
+    }
+
+    $hostNormalizado = preg_replace('/^(?:www\.|m\.)/', '', $host);
+    $tipo = match (true) {
+        $hostNormalizado === 'youtu.be', str_ends_with($hostNormalizado, '.youtube.com'), $hostNormalizado === 'youtube.com' => 'youtube',
+        $hostNormalizado === 'instagram.com', str_ends_with($hostNormalizado, '.instagram.com') => 'instagram',
+        $hostNormalizado === 'tiktok.com', str_ends_with($hostNormalizado, '.tiktok.com') => 'tiktok',
+        $hostNormalizado === 'drive.google.com' => 'google_drive',
+        (bool) preg_match('/\.(?:mp4|webm|ogg)$/i', (string) ($partes['path'] ?? '')) => 'direto',
+        default => 'link',
+    };
+
+    return ['titulo' => $titulo, 'url' => $url, 'tipo' => $tipo];
+}
+
+function obterEmbedYoutube(string $url): ?string
+{
+    $partes = parse_url($url);
+    $host = strtolower((string) ($partes['host'] ?? ''));
+    $host = preg_replace('/^(?:www\.|m\.)/', '', $host);
+    $caminho = trim((string) ($partes['path'] ?? ''), '/');
+    $videoId = null;
+
+    if ($host === 'youtu.be') {
+        $videoId = explode('/', $caminho)[0] ?? null;
+    } elseif ($host === 'youtube.com' || str_ends_with($host, '.youtube.com')) {
+        if ($caminho === 'watch') {
+            parse_str((string) ($partes['query'] ?? ''), $parametros);
+            $videoId = $parametros['v'] ?? null;
+        } elseif (preg_match('#^(?:embed|shorts)/([^/]+)#', $caminho, $resultado)) {
+            $videoId = $resultado[1];
+        }
+    }
+
+    if (!is_string($videoId) || !preg_match('/^[a-zA-Z0-9_-]{11}$/', $videoId)) {
+        return null;
+    }
+
+    return 'https://www.youtube-nocookie.com/embed/' . $videoId;
 }
 
 function definirMensagemFlash(string $tipo, string $mensagem): void
@@ -305,8 +529,8 @@ function obterImovelPublico(PDO $pdo, int $id): ?array
 function rotuloStatusImovel(string $status): string
 {
     return match ($status) {
-        'disponivel' => 'Disponível',
-        'reservado' => 'Reservado',
+        'disponivel' => function_exists('t') ? t('catalog.available_status') : 'Disponível',
+        'reservado' => function_exists('t') ? t('catalog.reserved_status') : 'Reservado',
         'alugado' => 'Alugado',
         'inativo' => 'Inativo',
         default => ucfirst($status),
@@ -322,28 +546,36 @@ function renderizarCardImovel(array $imovel): string
     $faculdade = e($imovel['faculdade_proxima']);
     $imagem = e($imovel['imagem_principal'] ?: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=900&q=80');
     $preco = e(formatarPreco($imovel['preco'], $imovel['moeda']));
-    $finalidade = strtolower((string) $imovel['finalidade']) === 'venda' ? 'venda' : 'aluguel';
+    $finalidade = strtolower((string) $imovel['finalidade']) === 'venda'
+        ? (function_exists('t') ? t('property.sale') : 'venda')
+        : (function_exists('t') ? t('property.rent') : 'aluguel');
     $status = e(rotuloStatusImovel((string) $imovel['status']));
     $classeStatus = $imovel['status'] === 'reservado' ? 'badge-gold' : 'badge-green';
-    $mensagemWhatsapp = rawurlencode('Olá, tenho interesse no imóvel: ' . $imovel['titulo']);
+    $mensagemWhatsapp = rawurlencode((function_exists('idiomaAtual') && idiomaAtual() === 'es' ? 'Hola, me interesa el inmueble: ' : 'Olá, tenho interesse no imóvel: ') . $imovel['titulo']);
+    $urlDetalhe = function_exists('urlComIdioma') ? urlComIdioma('imovel.php', ['id' => $id]) : 'imovel.php?id=' . $id;
+    $favoritar = function_exists('t') ? t('property.favorite') : 'Favoritar';
+    $quartos = function_exists('t') ? t('property.beds_short') : 'Qtos';
+    $banheiros = function_exists('t') ? t('property.baths_short') : 'Bans';
+    $vagas = function_exists('t') ? t('property.parking_short') : 'Vag';
+    $detalhes = function_exists('t') ? t('common.details') : 'Ver detalhes';
 
     return '<article class="prop-card">'
         . '<div class="prop-card-img">'
         . '<img src="' . $imagem . '" alt="' . $titulo . '" loading="lazy" onerror="this.src=\'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=900&q=80\'">'
         . '<div class="prop-card-badges"><span class="badge badge-navy">' . $tipo . '</span><span class="badge ' . $classeStatus . '">' . $status . '</span></div>'
-        . '<button class="prop-card-wish" type="button" onclick="toggleWish(this)" aria-label="Favoritar"><i class="fa-regular fa-heart"></i></button>'
+        . '<button class="prop-card-wish" type="button" onclick="toggleWish(this)" aria-label="' . e($favoritar) . '"><i class="fa-regular fa-heart"></i></button>'
         . '</div><div class="prop-card-body">'
         . '<div class="prop-card-price">' . $preco . '<span> / ' . $finalidade . '</span></div>'
         . '<div class="prop-card-title">' . $titulo . '</div>'
         . '<div class="prop-card-loc"><i class="fa-solid fa-location-dot"></i>' . $regiao . '</div>'
         . '<div class="prop-card-loc"><i class="fa-solid fa-graduation-cap"></i>' . $faculdade . '</div>'
         . '<div class="prop-card-specs">'
-        . '<div class="prop-spec"><i class="fa-solid fa-bed"></i>' . (int) $imovel['quartos'] . ' Qtos</div>'
-        . '<div class="prop-spec"><i class="fa-solid fa-shower"></i>' . (int) $imovel['banheiros'] . ' Bans</div>'
-        . '<div class="prop-spec"><i class="fa-solid fa-car"></i>' . (int) $imovel['vagas'] . ' Vag</div>'
+        . '<div class="prop-spec"><i class="fa-solid fa-bed"></i>' . (int) $imovel['quartos'] . ' ' . e($quartos) . '</div>'
+        . '<div class="prop-spec"><i class="fa-solid fa-shower"></i>' . (int) $imovel['banheiros'] . ' ' . e($banheiros) . '</div>'
+        . '<div class="prop-spec"><i class="fa-solid fa-car"></i>' . (int) $imovel['vagas'] . ' ' . e($vagas) . '</div>'
         . '<div class="prop-spec"><i class="fa-solid fa-ruler-combined"></i>' . e(number_format((float) $imovel['area'], 0, ',', '.')) . 'm²</div>'
         . '</div><div class="prop-card-footer">'
-        . '<a class="btn-details" href="imovel.php?id=' . $id . '">Ver detalhes</a>'
+        . '<a class="btn-details" href="' . e($urlDetalhe) . '">' . e($detalhes) . '</a>'
         . '<a class="btn-wa-small" href="https://wa.me/595215550100?text=' . $mensagemWhatsapp . '" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>'
         . '</div></div></article>';
 }

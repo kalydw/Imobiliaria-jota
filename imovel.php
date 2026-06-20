@@ -1,12 +1,18 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/php/lang.php';
 require_once __DIR__ . '/php/conexao.php';
 require_once __DIR__ . '/php/funcoes.php';
+require_once __DIR__ . '/php/auth.php';
+
+$adminLogado = estaLogado();
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $imovel = null;
 $fotos = [];
+$videos = [];
+$codigoCurto = null;
 $erroDetalhe = false;
 
 if ($id) {
@@ -15,6 +21,12 @@ if ($id) {
         $imovel = obterImovelPublico($pdo, $id);
         if ($imovel !== null) {
             $fotos = obterFotosImovel($pdo, (int) $imovel['id']);
+            $videos = obterVideosImovel($pdo, (int) $imovel['id']);
+            try {
+                $codigoCurto = obterOuCriarCodigoCurto($pdo, $imovel);
+            } catch (Throwable $erroLink) {
+                error_log('Erro ao gerar link curto do imóvel: ' . $erroLink->getMessage());
+            }
         }
     } catch (Throwable $erro) {
         error_log('Erro ao carregar detalhe público do imóvel: ' . $erro->getMessage());
@@ -40,14 +52,28 @@ if ($imovel) {
         $galeria[] = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200&q=80';
     }
 }
+$urlCompartilhamento = $imovel
+    ? ($codigoCurto !== null ? urlCurtaImovel($codigoCurto) : urlAbsolutaSite('imovel.php?id=' . (int) $imovel['id']))
+    : urlAbsolutaSite('catalogo.php');
+$descricaoSocial = $imovel ? ($imovel['descricao_curta'] ?: $imovel['titulo']) : '<?= e(t('property.not_found')) ?>';
+$imagemSocial = $imovel && $galeria ? urlAbsolutaSite((string) $galeria[0]) : '';
 ?>
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="<?= e(idiomaHtml()) ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="<?= $imovel ? e($imovel['descricao_curta'] ?: $imovel['titulo']) : 'Imóvel não encontrado' ?>">
-<title><?= $imovel ? e($imovel['titulo']) . ' | Jota Imóveis' : 'Imóvel não encontrado | Jota Imóveis' ?></title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('jota-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
+<meta name="description" content="<?= e($descricaoSocial) ?>">
+<title><?= $imovel ? e($imovel['titulo']) . ' | Jota Imóveis' : e(t('property.not_found')) . ' | Jota Imóveis' ?></title>
+<link rel="alternate" hreflang="pt-BR" href="<?= e(urlHreflang('pt')) ?>"><link rel="alternate" hreflang="es" href="<?= e(urlHreflang('es')) ?>"><link rel="alternate" hreflang="x-default" href="<?= e(urlHreflang('pt')) ?>">
+<?php if ($imovel): ?>
+<meta property="og:title" content="<?= e($imovel['titulo']) ?> | Jota Imóveis">
+<meta property="og:description" content="<?= e($descricaoSocial) ?>">
+<meta property="og:type" content="website">
+<meta property="og:url" content="<?= e($urlCompartilhamento) ?>">
+<?php if ($imagemSocial !== ''): ?><meta property="og:image" content="<?= e($imagemSocial) ?>"><?php endif; ?>
+<?php endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -58,60 +84,121 @@ if ($imovel) {
 <body data-page="detail">
 <header id="header">
   <div class="container"><div class="header-inner">
-    <a href="index.php" class="logo"><div class="logo-icon">J</div><div class="logo-text">Jota <span>Imóveis</span></div></a>
-    <nav class="nav-links"><a href="index.php">Início</a><a href="catalogo.php" class="active">Apartamentos</a><a href="regioes.php">Regiões</a><a href="contato.php">Contato</a><a href="login.php" class="nav-cta"><i class="fa-solid fa-lock" style="font-size:11px"></i> Admin</a></nav>
+    <a href="<?= e(urlComIdioma('index.php')) ?>" class="logo"><div class="logo-icon">J</div><div class="logo-text">Jota <span>Imóveis</span></div></a>
+    <nav class="nav-links"><a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="active"><?= e(t('nav.properties')) ?></a><a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a><a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a></nav>
+    <div class="language-switcher" aria-label="Idioma"><a href="<?= e(urlTrocarIdioma('pt')) ?>" class="<?= idiomaAtual() === 'pt' ? 'active' : '' ?>">PT</a><span>|</span><a href="<?= e(urlTrocarIdioma('es')) ?>" class="<?= idiomaAtual() === 'es' ? 'active' : '' ?>">ES</a></div>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="<?= e(t('theme.activate_dark')) ?>" aria-pressed="false"><i class="fa-solid fa-moon"></i><span><?= e(t('theme.dark')) ?></span></button>
     <button class="mobile-toggle" onclick="toggleMobile()" aria-label="Menu"><span></span><span></span><span></span></button>
   </div></div>
-  <nav class="mobile-menu" id="mobile-menu"><a href="index.php">Início</a><a href="catalogo.php">Apartamentos</a><a href="regioes.php">Regiões</a><a href="contato.php">Contato</a><a href="login.php" style="color:var(--gold)">Painel Admin</a></nav>
+  <nav class="mobile-menu" id="mobile-menu"><a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a><a href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= e(t('nav.properties')) ?></a><a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a><a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a></nav>
 </header>
 
 <main class="public-detail-page">
   <?php if (!$imovel): ?>
-    <section class="section"><div class="container"><div class="catalog-empty"><i class="fa-solid fa-house-circle-xmark"></i><h1 class="section-title">Imóvel não encontrado</h1><p>Este imóvel não existe ou não está disponível para consulta.</p><a href="catalogo.php" class="btn btn-primary">Voltar ao catálogo</a></div></div></section>
+    <section class="section"><div class="container"><div class="catalog-empty"><i class="fa-solid fa-house-circle-xmark"></i><h1 class="section-title"><?= e(t('property.not_found')) ?></h1><p><?= e(t('property.not_found_text')) ?></p><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="btn btn-primary"><?= e(t('common.back_catalog')) ?></a></div></div></section>
   <?php else: ?>
-    <div class="container public-detail-back"><a class="btn-back" href="catalogo.php"><i class="fa-solid fa-arrow-left"></i> Voltar ao catálogo</a></div>
-    <div class="container">
-      <div class="detail-gallery">
-        <img src="<?= e($galeria[0]) ?>" alt="<?= e($imovel['titulo']) ?>" onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200&q=80'">
-        <?php if (count($galeria) > 1): ?><div class="gallery-right"><img src="<?= e($galeria[1]) ?>" alt="Foto do imóvel"><?php if (isset($galeria[2])): ?><img src="<?= e($galeria[2]) ?>" alt="Foto do imóvel"><?php else: ?><img src="<?= e($galeria[0]) ?>" alt="Foto do imóvel"><?php endif; ?></div><?php endif; ?>
-      </div>
+    <div class="container public-detail-shell">
+      <a class="btn-back public-detail-back" href="<?= e(urlComIdioma('catalogo.php')) ?>"><i class="fa-solid fa-arrow-left"></i> <?= e(t('common.back_catalog')) ?></a>
 
-      <div class="detail-layout">
-        <div class="detail-main">
-          <div class="public-detail-badges"><span class="badge badge-navy"><?= e($imovel['tipo']) ?></span><span class="badge <?= $imovel['status'] === 'reservado' ? 'badge-gold' : 'badge-green' ?>"><?= e(rotuloStatusImovel($imovel['status'])) ?></span><?php if ((int) $imovel['destaque'] === 1): ?><span class="badge badge-gold">Destaque</span><?php endif; ?></div>
-          <h1><?= e($imovel['titulo']) ?></h1>
-          <div class="detail-loc"><i class="fa-solid fa-location-dot"></i><?= e($imovel['endereco']) ?> — <?= e($imovel['regiao']) ?></div>
-          <div class="detail-specs-bar">
-            <div class="detail-spec"><i class="fa-solid fa-bed"></i><div class="detail-spec-text"><strong><?= (int) $imovel['quartos'] ?></strong><span>Quartos</span></div></div>
-            <div class="detail-spec"><i class="fa-solid fa-shower"></i><div class="detail-spec-text"><strong><?= (int) $imovel['banheiros'] ?></strong><span>Banheiros</span></div></div>
-            <div class="detail-spec"><i class="fa-solid fa-car"></i><div class="detail-spec-text"><strong><?= (int) $imovel['vagas'] ?></strong><span>Vagas</span></div></div>
-            <div class="detail-spec"><i class="fa-solid fa-ruler-combined"></i><div class="detail-spec-text"><strong><?= e(number_format((float) $imovel['area'], 0, ',', '.')) ?>m²</strong><span>Área</span></div></div>
-          </div>
-
-          <h2 class="detail-section-title">Sobre este imóvel</h2>
-          <div class="detail-desc"><p><?= nl2br(e($imovel['descricao_completa'] ?: $imovel['descricao_curta'] ?: 'Entre em contato para saber mais sobre este imóvel.')) ?></p></div>
-          <h2 class="detail-section-title">Informações</h2>
-          <div class="detail-features">
-            <div class="feature-item"><i class="fa-solid fa-check-circle"></i><?= e($imovel['finalidade']) ?></div>
-            <div class="feature-item"><i class="fa-solid fa-check-circle"></i><?= e($imovel['faculdade_proxima']) ?></div>
-            <div class="feature-item"><i class="fa-solid fa-check-circle"></i><?= (int) $imovel['mobiliado'] === 1 ? 'Mobiliado' : 'Não mobiliado' ?></div>
-            <div class="feature-item"><i class="fa-solid fa-check-circle"></i><?= e(rotuloStatusImovel($imovel['status'])) ?></div>
-          </div>
-          <?php if ($imovel['latitude'] !== null && $imovel['longitude'] !== null): ?><h2 class="detail-section-title">Localização</h2><div id="detail-map-public" data-lat="<?= e($imovel['latitude']) ?>" data-lng="<?= e($imovel['longitude']) ?>" data-title="<?= e($imovel['titulo']) ?>"></div><?php endif; ?>
+      <section class="detail-top-grid">
+        <div class="detail-top-gallery">
+          <section class="detail-carousel" data-detail-carousel tabindex="0" aria-label="<?= e(t('property.gallery')) ?>">
+            <div class="detail-carousel-stage">
+              <?php foreach ($galeria as $indice => $imagem): ?>
+                <figure class="detail-carousel-slide <?= $indice === 0 ? 'active' : '' ?>" data-carousel-slide aria-hidden="<?= $indice === 0 ? 'false' : 'true' ?>">
+                  <img src="<?= e($imagem) ?>" alt="<?= e($imovel['titulo']) ?> — foto <?= $indice + 1 ?>" onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200&q=80'">
+                </figure>
+              <?php endforeach; ?>
+              <div class="detail-carousel-count"><span data-carousel-current>1</span> / <?= count($galeria) ?></div>
+              <?php if (count($galeria) > 1): ?>
+                <button type="button" class="detail-carousel-arrow previous" data-carousel-previous aria-label="<?= idiomaAtual() === 'es' ? 'Imagen anterior' : 'Imagem anterior' ?>"><i class="fa-solid fa-chevron-left"></i></button>
+                <button type="button" class="detail-carousel-arrow next" data-carousel-next aria-label="<?= idiomaAtual() === 'es' ? 'Siguiente imagen' : 'Próxima imagem' ?>"><i class="fa-solid fa-chevron-right"></i></button>
+              <?php endif; ?>
+            </div>
+            <?php if (count($galeria) > 1): ?>
+              <div class="detail-carousel-thumbs" aria-label="<?= idiomaAtual() === 'es' ? 'Miniaturas de la galería' : 'Miniaturas da galeria' ?>">
+                <?php foreach ($galeria as $indice => $imagem): ?>
+                  <button type="button" class="detail-carousel-thumb <?= $indice === 0 ? 'active' : '' ?>" data-carousel-thumb="<?= $indice ?>" aria-label="Ver foto <?= $indice + 1 ?>"><img src="<?= e($imagem) ?>" alt=""></button>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </section>
         </div>
 
-        <aside><div class="detail-sidebar-price">
-          <div class="detail-price"><?= e(formatarPreco($imovel['preco'], $imovel['moeda'])) ?></div>
-          <div class="detail-price-tag">Valor de <?= e(strtolower($imovel['finalidade'])) ?> · <?= e(number_format((float) $imovel['area'], 0, ',', '.')) ?>m²</div>
-          <a href="https://wa.me/595215550100?text=<?= rawurlencode('Olá, tenho interesse no imóvel: ' . $imovel['titulo']) ?>" class="btn btn-whatsapp public-detail-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> Falar pelo WhatsApp</a>
-          <a href="contato.php" class="btn btn-outline public-detail-contact"><i class="fa-solid fa-envelope"></i> Solicitar contato</a>
-        </div></aside>
+        <aside class="detail-property-panel">
+          <div class="public-detail-badges"><span class="badge <?= $imovel['status'] === 'reservado' ? 'badge-gold' : 'badge-green' ?>"><?= e(rotuloStatusImovel($imovel['status'])) ?></span><?php if ((int) $imovel['destaque'] === 1): ?><span class="badge badge-gold"><?= idiomaAtual() === 'es' ? 'Destacado' : 'Destaque' ?></span><?php endif; ?></div>
+          <h1><?= e($imovel['titulo']) ?></h1>
+          <div class="detail-panel-location"><span><i class="fa-solid fa-location-dot"></i><?= e($imovel['regiao']) ?></span><span><i class="fa-solid fa-graduation-cap"></i><?= e($imovel['faculdade_proxima']) ?></span></div>
+          <div class="detail-panel-price"><small>Valor de <?= e(strtolower($imovel['finalidade'])) ?></small><strong><?= e(formatarPreco($imovel['preco'], $imovel['moeda'])) ?></strong></div>
+          <div class="detail-hero-actions">
+            <a href="https://wa.me/595215550100?text=<?= rawurlencode('Olá, tenho interesse no imóvel: ' . $imovel['titulo']) ?>" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            <button type="button" class="btn btn-outline detail-share-button" data-share-url="<?= e($urlCompartilhamento) ?>" data-share-title="<?= e($imovel['titulo']) ?>" onclick="shareProperty(this)"><i class="fa-solid fa-arrow-up-from-bracket"></i> Compartilhar</button>
+          </div>
+          <div class="detail-contact-assurance"><i class="fa-solid fa-comments"></i><div><strong><?= e(t('property.direct')) ?></strong><span><?= e(t('property.direct_text')) ?></span></div></div>
+          <div class="detail-summary-heading"><i class="fa-solid fa-list-check"></i><span><?= e(t('property.summary')) ?></span></div>
+          <div class="detail-summary-grid" aria-label="<?= e(t('property.summary')) ?>">
+            <div class="detail-summary-card"><i class="fa-solid fa-bed"></i><div><strong><?= (int) $imovel['quartos'] ?></strong><span><?= e(t('property.bedrooms')) ?></span></div></div>
+            <div class="detail-summary-card"><i class="fa-solid fa-shower"></i><div><strong><?= (int) $imovel['banheiros'] ?></strong><span><?= e(t('property.bathrooms')) ?></span></div></div>
+            <div class="detail-summary-card"><i class="fa-solid fa-car"></i><div><strong><?= (int) $imovel['vagas'] ?></strong><span><?= e(t('property.parking')) ?></span></div></div>
+            <div class="detail-summary-card"><i class="fa-solid fa-ruler-combined"></i><div><strong><?= e(number_format((float) $imovel['area'], 0, ',', '.')) ?>m²</strong><span><?= e(t('property.area')) ?></span></div></div>
+            <div class="detail-summary-card"><i class="fa-solid fa-building"></i><div><strong><?= e($imovel['tipo']) ?></strong><span><?= e(t('property.type')) ?></span></div></div>
+            <div class="detail-summary-card"><i class="fa-solid fa-couch"></i><div><strong><?= (int) $imovel['mobiliado'] === 1 ? (idiomaAtual() === 'es' ? 'Sí' : 'Sim') : (idiomaAtual() === 'es' ? 'No' : 'Não') ?></strong><span><?= e(t('property.furnished')) ?></span></div></div>
+          </div>
+        </aside>
+      </section>
+
+      <div class="detail-content-grid">
+        <section class="detail-content-card detail-description-card">
+          <div class="detail-section-heading"><span><?= e(t('property.about_tag')) ?></span><h2><?= e(t('property.about')) ?></h2></div>
+          <div class="detail-desc"><p><?= nl2br(e($imovel['descricao_completa'] ?: $imovel['descricao_curta'] ?: t('property.more'))) ?></p></div>
+        </section>
+
+        <aside class="detail-content-card detail-info-card">
+          <div class="detail-section-heading"><span><?= idiomaAtual() === 'es' ? 'Detalles' : 'Detalhes' ?></span><h2><?= idiomaAtual() === 'es' ? 'Información adicional' : 'Informações adicionais' ?></h2></div>
+          <dl class="detail-info-list">
+            <div><dt><?= idiomaAtual() === 'es' ? 'Finalidad' : 'Finalidade' ?></dt><dd><?= e($imovel['finalidade']) ?></dd></div>
+            <div><dt><?= idiomaAtual() === 'es' ? 'Referencia' : 'Referência' ?></dt><dd>#<?= (int) $imovel['id'] ?></dd></div>
+          </dl>
+        </aside>
       </div>
+
+      <?php if ($videos): ?>
+        <section class="detail-content-card detail-videos-section">
+          <div class="detail-section-heading"><span><?= e(t('property.media')) ?></span><h2><?= e(t('property.videos')) ?></h2></div>
+          <div class="detail-videos-grid">
+            <?php foreach ($videos as $video): ?>
+              <?php $embedYoutube = $video['tipo'] === 'youtube' ? obterEmbedYoutube((string) $video['url']) : null; ?>
+              <article class="detail-video-card">
+                <?php if ($embedYoutube): ?>
+                  <div class="detail-video-frame">
+                    <iframe src="<?= e($embedYoutube) ?>" title="<?= e($video['titulo']) ?>" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                  </div>
+                <?php else: ?>
+                  <div class="detail-video-placeholder"><i class="fa-solid fa-circle-play"></i><span><?= e(ucfirst(str_replace('_', ' ', (string) $video['tipo']))) ?></span></div>
+                <?php endif; ?>
+                <div class="detail-video-copy">
+                  <h3><?= e($video['titulo']) ?></h3>
+                  <?php if (!$embedYoutube): ?><a href="<?= e($video['url']) ?>" class="btn btn-outline" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> <?= e(t('property.watch')) ?></a><?php endif; ?>
+                </div>
+              </article>
+            <?php endforeach; ?>
+          </div>
+        </section>
+      <?php endif; ?>
+
+      <section class="detail-content-card detail-location-card <?= $imovel['latitude'] === null || $imovel['longitude'] === null ? 'no-map' : '' ?>">
+        <div class="detail-location-copy">
+          <div class="detail-section-heading"><span><?= e(t('property.location')) ?></span><h2><?= e(t('property.location_title')) ?></h2></div>
+          <p><i class="fa-solid fa-location-dot"></i><?= e($imovel['endereco']) ?></p>
+          <p><i class="fa-solid fa-map"></i><?= e($imovel['regiao']) ?></p>
+        </div>
+        <?php if ($imovel['latitude'] !== null && $imovel['longitude'] !== null): ?><div id="detail-map-public" data-lat="<?= e($imovel['latitude']) ?>" data-lng="<?= e($imovel['longitude']) ?>" data-title="<?= e($imovel['titulo']) ?>"></div><?php endif; ?>
+      </section>
     </div>
   <?php endif; ?>
 </main>
 
-<footer id="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="logo" href="index.php"><div class="logo-icon">J</div><div class="logo-text">Jota <span>Imóveis</span></div></a><p>Aluguel de apartamentos em Ciudad del Este.</p></div><div class="footer-col"><h4>Navegação</h4><div class="footer-links"><a href="index.php">Início</a><a href="catalogo.php">Apartamentos</a><a href="regioes.php">Regiões</a><a href="contato.php">Contato</a></div></div><div class="footer-col"><h4>Atendimento</h4><div class="footer-links"><a href="contato.php">Fale conosco</a><a href="https://wa.me/595215550100">WhatsApp</a></div></div><div class="footer-col"><h4>Contato</h4><div class="footer-contact-item"><i class="fa-solid fa-phone"></i><span>(021) 555-0100</span></div><div class="footer-contact-item"><i class="fa-solid fa-envelope"></i><span>contato@jotaimoveis.com.py</span></div></div></div></div></footer>
+<footer id="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="logo" href="<?= e(urlComIdioma('index.php')) ?>"><div class="logo-icon">J</div><div class="logo-text">Jota <span>Imóveis</span></div></a><p><?= idiomaAtual() === 'es' ? 'Alquiler de apartamentos en Ciudad del Este.' : 'Aluguel de apartamentos em Ciudad del Este.' ?></p></div><div class="footer-col"><h4><?= e(t('common.navigation')) ?></h4><div class="footer-links"><a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a><a href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= e(t('nav.properties')) ?></a><a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a><a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a></div></div><div class="footer-col"><h4><?= e(t('common.service')) ?></h4><div class="footer-links"><a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a><a href="https://wa.me/595215550100">WhatsApp</a></div></div><div class="footer-col"><h4><?= e(t('nav.contact')) ?></h4><div class="footer-contact-item"><i class="fa-solid fa-phone"></i><span>(021) 555-0100</span></div><div class="footer-contact-item"><i class="fa-solid fa-envelope"></i><span>contato@jotaimoveis.com.py</span></div></div></div></div><div style="border-top:1px solid rgba(255,255,255,0.08)"><div class="container"><div class="footer-bottom"><p><?= e(t('common.rights')) ?></p><a href="<?= $adminLogado ? 'admin.php' : 'login.php' ?>" class="footer-owner-access"><?= e($adminLogado ? t('common.panel') : t('common.owner')) ?></a></div></div></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="script.js"></script>

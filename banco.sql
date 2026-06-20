@@ -59,20 +59,60 @@ CREATE TABLE IF NOT EXISTS imovel_fotos (
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS imovel_videos (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    imovel_id INT UNSIGNED NOT NULL,
+    titulo VARCHAR(160) NOT NULL,
+    url VARCHAR(2048) NOT NULL,
+    tipo VARCHAR(40) NOT NULL DEFAULT 'link',
+    ordem INT UNSIGNED NOT NULL DEFAULT 0,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_imovel_videos_imovel (imovel_id),
+    CONSTRAINT fk_imovel_videos_imovel
+        FOREIGN KEY (imovel_id) REFERENCES imoveis(id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS links_curtos (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    imovel_id INT UNSIGNED NOT NULL,
+    codigo VARCHAR(80) NOT NULL,
+    cliques INT UNSIGNED NOT NULL DEFAULT 0,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ultimo_acesso DATETIME DEFAULT NULL,
+    UNIQUE KEY uk_links_curtos_codigo (codigo),
+    UNIQUE KEY uk_links_curtos_imovel (imovel_id),
+    CONSTRAINT fk_links_curtos_imovel
+        FOREIGN KEY (imovel_id) REFERENCES imoveis(id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS clientes (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(150) NOT NULL,
     telefone VARCHAR(50) NOT NULL,
     email VARCHAR(160) DEFAULT NULL,
+    documento VARCHAR(80) DEFAULT NULL,
     interesse VARCHAR(160) DEFAULT NULL,
     regiao_interesse VARCHAR(120) DEFAULT NULL,
-    observacao TEXT,
+    observacoes TEXT,
     origem VARCHAR(80) NOT NULL DEFAULT 'site',
-    status VARCHAR(50) NOT NULL DEFAULT 'novo',
+    status ENUM('novo', 'em_atendimento', 'ativo', 'inativo') NOT NULL DEFAULT 'novo',
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_clientes_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE clientes
+    ADD COLUMN IF NOT EXISTS documento VARCHAR(80) DEFAULT NULL AFTER email,
+    CHANGE COLUMN IF EXISTS observacao observacoes TEXT NULL;
+
+UPDATE clientes
+SET status = 'ativo'
+WHERE status NOT IN ('novo', 'em_atendimento', 'ativo', 'inativo');
+
+ALTER TABLE clientes
+    MODIFY COLUMN status ENUM('novo', 'em_atendimento', 'ativo', 'inativo') NOT NULL DEFAULT 'novo';
 
 CREATE TABLE IF NOT EXISTS corretores (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -92,16 +132,30 @@ CREATE TABLE IF NOT EXISTS contatos (
     nome VARCHAR(150) NOT NULL,
     telefone VARCHAR(50) DEFAULT NULL,
     email VARCHAR(160) DEFAULT NULL,
+    assunto VARCHAR(180) DEFAULT NULL,
     mensagem TEXT NOT NULL,
+    interesse VARCHAR(255) DEFAULT NULL,
+    tipo_contato VARCHAR(80) NOT NULL DEFAULT 'site',
+    data_reuniao DATE DEFAULT NULL,
+    horario_reuniao TIME DEFAULT NULL,
     origem VARCHAR(80) NOT NULL DEFAULT 'site',
-    status VARCHAR(50) NOT NULL DEFAULT 'novo',
+    status ENUM('novo', 'em_atendimento', 'concluido') NOT NULL DEFAULT 'novo',
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_contatos_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+ALTER TABLE contatos
+    ADD COLUMN IF NOT EXISTS assunto VARCHAR(180) DEFAULT NULL AFTER email,
+    ADD COLUMN IF NOT EXISTS interesse VARCHAR(255) DEFAULT NULL AFTER mensagem,
+    ADD COLUMN IF NOT EXISTS tipo_contato VARCHAR(80) NOT NULL DEFAULT 'site' AFTER interesse,
+    ADD COLUMN IF NOT EXISTS data_reuniao DATE DEFAULT NULL AFTER tipo_contato,
+    ADD COLUMN IF NOT EXISTS horario_reuniao TIME DEFAULT NULL AFTER data_reuniao,
+    MODIFY COLUMN status ENUM('novo', 'em_atendimento', 'concluido') NOT NULL DEFAULT 'novo';
+
 CREATE TABLE IF NOT EXISTS configuracoes (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nome_site VARCHAR(150) NOT NULL,
+    imagem_hero VARCHAR(255) DEFAULT NULL,
     whatsapp VARCHAR(50) DEFAULT NULL,
     telefone VARCHAR(50) DEFAULT NULL,
     email VARCHAR(160) DEFAULT NULL,
@@ -111,6 +165,9 @@ CREATE TABLE IF NOT EXISTS configuracoes (
     horario_atendimento VARCHAR(160) DEFAULT NULL,
     atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE configuracoes
+    ADD COLUMN IF NOT EXISTS imagem_hero VARCHAR(255) DEFAULT NULL AFTER nome_site;
 
 INSERT INTO usuarios_admin
     (nome, usuario, email, senha_hash, nivel, ativo)
@@ -134,11 +191,11 @@ INSERT INTO imovel_fotos (imovel_id, caminho, ordem) VALUES
     (3, 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1200', 1);
 
 INSERT INTO clientes
-    (nome, telefone, email, interesse, regiao_interesse, observacao, origem, status)
+    (nome, telefone, email, documento, interesse, regiao_interesse, observacoes, origem, status)
 VALUES
-    ('Mariana Souza', '+595 981 100100', 'mariana@example.com', 'Apartamento de dois quartos', 'Plaza City / UCP', 'Estuda na UCP e busca imovel mobiliado.', 'site', 'novo'),
-    ('Carlos Ferreira', '+595 982 200200', 'carlos@example.com', 'Studio ou kitnet', 'Proximo as faculdades', 'Pretende mudar no proximo mes.', 'whatsapp', 'em_atendimento'),
-    ('Ana Martins', '+595 983 300300', 'ana@example.com', 'Apartamento para dividir', 'Regiao do Lago', 'Orcamento de ate USD 600.', 'indicacao', 'qualificado');
+    ('Mariana Souza', '+595 981 100100', 'mariana@example.com', NULL, 'Apartamento de dois quartos', 'Plaza City / UCP', 'Estuda na UCP e busca imovel mobiliado.', 'site', 'novo'),
+    ('Carlos Ferreira', '+595 982 200200', 'carlos@example.com', NULL, 'Studio ou kitnet', 'Proximo as faculdades', 'Pretende mudar no proximo mes.', 'whatsapp', 'em_atendimento'),
+    ('Ana Martins', '+595 983 300300', 'ana@example.com', NULL, 'Apartamento para dividir', 'Regiao do Lago', 'Orcamento de ate USD 600.', 'indicacao', 'ativo');
 
 INSERT INTO corretores
     (nome, telefone, email, foto, cargo, status)
@@ -148,12 +205,12 @@ VALUES
     ('Fernanda Lima', '+595 984 333333', 'fernanda@jotaimoveis.com.py', 'uploads/corretores/fernanda-lima.jpg', 'Atendimento ao Estudante', 'ativo');
 
 INSERT INTO contatos
-    (nome, telefone, email, mensagem, origem, status)
+    (nome, telefone, email, assunto, mensagem, interesse, tipo_contato, origem, status)
 VALUES
-    ('Joao Pereira', '+595 985 400400', 'joao@example.com', 'Gostaria de agendar uma visita ao apartamento proximo a UCP.', 'site', 'novo'),
-    ('Beatriz Almeida', '+595 986 500500', 'beatriz@example.com', 'Busco uma kitnet mobiliada para o proximo semestre.', 'whatsapp', 'em_atendimento');
+    ('Joao Pereira', '+595 985 400400', 'joao@example.com', 'Visita a apartamento', 'Gostaria de agendar uma visita ao apartamento proximo a UCP.', 'Apartamento proximo a UCP', 'site', 'site', 'novo'),
+    ('Beatriz Almeida', '+595 986 500500', 'beatriz@example.com', 'Busca por kitnet', 'Busco uma kitnet mobiliada para o proximo semestre.', 'Kitnet mobiliada', 'whatsapp', 'whatsapp', 'em_atendimento');
 
 INSERT INTO configuracoes
-    (nome_site, whatsapp, telefone, email, endereco, instagram, facebook, horario_atendimento)
+    (nome_site, imagem_hero, whatsapp, telefone, email, endereco, instagram, facebook, horario_atendimento)
 VALUES
-    ('Jota Imoveis', '+595 21 555-0100', '(021) 555-0100', 'contato@jotaimoveis.com.py', 'Ciudad del Este, Paraguai', 'https://instagram.com/jotaimoveis', 'https://facebook.com/jotaimoveis', 'Segunda a sexta, 08:00 as 18:00; sabado, 09:00 as 13:00');
+    ('Jota Imoveis', NULL, '+595 21 555-0100', '(021) 555-0100', 'contato@jotaimoveis.com.py', 'Ciudad del Este, Paraguai', 'https://instagram.com/jotaimoveis', 'https://facebook.com/jotaimoveis', 'Segunda a sexta, 08:00 as 18:00; sabado, 09:00 as 13:00');

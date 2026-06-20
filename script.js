@@ -137,6 +137,8 @@ let contact_map_instance=null;
 
 // ==================== INIT ====================
 document.addEventListener('DOMContentLoaded',()=>{
+  initThemeToggle();
+  initScrollReveals();
   if(document.getElementById('featured-grid')) renderFeatured();
   if(document.getElementById('team-grid')) renderTeam();
   if(document.getElementById('testimonials-grid')) renderTestimonials();
@@ -149,6 +151,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   if(document.getElementById('catalog-grid-db')) setTimeout(initMap,300);
   if(document.getElementById('detail-map-public')) setTimeout(initPublicDetailMap,300);
+  initDetailCarousel();
   if(document.getElementById('contact-map')) setTimeout(initContactMap,500);
   if(document.getElementById('admin-view')){
     document.getElementById('admin-view').style.display='flex';
@@ -157,6 +160,84 @@ document.addEventListener('DOMContentLoaded',()=>{
   window.addEventListener('scroll',handleScroll);
   setTimeout(()=>{window.scrollY>0&&handleScroll()},100);
 });
+
+function initThemeToggle(){
+  const buttons=document.querySelectorAll('[data-theme-toggle]');
+  if(!buttons.length) return;
+  const storageKey='jota-theme';
+  const spanish=document.documentElement.lang.toLowerCase().startsWith('es');
+  const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
+
+  const updateControls=theme=>{
+    const dark=theme==='dark';
+    buttons.forEach(button=>{
+      button.setAttribute('aria-pressed',String(dark));
+      button.setAttribute('aria-label',dark?(spanish?'Activar tema claro':'Ativar tema claro'):(spanish?'Activar tema oscuro':'Ativar tema escuro'));
+      const icon=button.querySelector('i');
+      const label=button.querySelector('span');
+      if(icon) icon.className=dark?'fa-solid fa-sun':'fa-solid fa-moon';
+      if(label) label.textContent=dark?'Claro':(spanish?'Oscuro':'Escuro');
+    });
+  };
+
+  const applyTheme=(theme,persist=false)=>{
+    document.documentElement.dataset.theme=theme;
+    updateControls(theme);
+    if(persist){
+      try{localStorage.setItem(storageKey,theme)}catch(e){}
+    }
+  };
+
+  applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true);
+  }));
+
+  const followSystem=event=>{
+    try{if(localStorage.getItem(storageKey)) return}catch(e){}
+    applyTheme(event.matches?'dark':'light');
+  };
+  if(systemTheme.addEventListener) systemTheme.addEventListener('change',followSystem);
+}
+
+function initScrollReveals(){
+  const publicPages=['home','catalog','regions','contact','detail'];
+  if(!publicPages.includes(document.body.dataset.page)||window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  if(!('IntersectionObserver' in window)) return;
+  const groups=[
+    {selector:'main .section-tag,main .section-title,main .section-sub',motion:'reveal-up'},
+    {selector:'.prop-card,.property-support-card,.faculty-card,.home-benefits-grid article',motion:'reveal-scale'},
+    {selector:'.home-help-grid article,.catalog-sidebar-support article',motion:'reveal-scale'},
+    {selector:'.home-welcome-points article,.home-regions-callout,.contact-form,.detail-property-panel',motion:'reveal-right'},
+    {selector:'.home-guidance-panel,.filters-panel,.contact-info,.detail-top-gallery,.catalog-hero-copy',motion:'reveal-left'},
+    {selector:'.catalog-hero-help',motion:'reveal-right'},
+    {selector:'.catalog-sort-bar,.catalog-empty,.detail-content-card,.cta-banner .container,.catalog-bottom-cta',motion:'reveal-up'}
+  ];
+  const elements=[];
+  const registered=new Set();
+  groups.forEach(group=>{
+    document.querySelectorAll(group.selector).forEach((element,index)=>{
+      if(registered.has(element)) return;
+      registered.add(element);
+      element.classList.add('reveal',group.motion);
+      element.style.setProperty('--reveal-delay',`${(index%4)*50}ms`);
+      elements.push(element);
+    });
+  });
+
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting&&entry.intersectionRatio>=.08){
+        entry.target.classList.add('is-visible');
+      }else if(!entry.isIntersecting){
+        entry.target.classList.remove('is-visible');
+      }
+    });
+  },{threshold:[0,.08,.18],rootMargin:'-3% 0px -7%'});
+
+  elements.forEach(element=>observer.observe(element));
+}
 
 // ==================== HEADER ====================
 function handleScroll(){
@@ -174,7 +255,8 @@ function toggleMobile(){
 
 // ==================== NAVIGATION ====================
 function showPage(page, skipScroll=false){
-  const urls={home:'index.php',catalog:'catalogo.php',contact:'contato.php',admin:'admin.php',regions:'regioes.php'};
+  const lang=document.documentElement.lang.startsWith('es')?'es':'pt';
+  const urls={home:'index.php?lang='+lang,catalog:'catalogo.php?lang='+lang,contact:'contato.php?lang='+lang,admin:'admin.php',regions:'regioes.php?lang='+lang};
   if(!document.getElementById('page-'+page) && !(page==='admin'&&document.getElementById('admin-view'))){
     window.location.href=urls[page]||'index.php';
     return;
@@ -359,6 +441,66 @@ function performSearch(){
 }
 
 // ==================== DETAIL ====================
+function initDetailCarousel(){
+  document.querySelectorAll('[data-detail-carousel]').forEach(carousel=>{
+    const slides=[...carousel.querySelectorAll('[data-carousel-slide]')];
+    const thumbs=[...carousel.querySelectorAll('[data-carousel-thumb]')];
+    const currentLabel=carousel.querySelector('[data-carousel-current]');
+    if(!slides.length) return;
+
+    let current=0;
+    const show=index=>{
+      current=(index+slides.length)%slides.length;
+      slides.forEach((slide,i)=>{
+        const active=i===current;
+        slide.classList.toggle('active',active);
+        slide.setAttribute('aria-hidden',active?'false':'true');
+      });
+      thumbs.forEach((thumb,i)=>thumb.classList.toggle('active',i===current));
+      if(currentLabel) currentLabel.textContent=String(current+1);
+    };
+
+    carousel.querySelector('[data-carousel-previous]')?.addEventListener('click',()=>show(current-1));
+    carousel.querySelector('[data-carousel-next]')?.addEventListener('click',()=>show(current+1));
+    thumbs.forEach((thumb,index)=>thumb.addEventListener('click',()=>show(index)));
+    carousel.addEventListener('keydown',event=>{
+      if(event.key==='ArrowLeft') show(current-1);
+      if(event.key==='ArrowRight') show(current+1);
+    });
+  });
+}
+
+async function shareProperty(button){
+  const shareUrl=button?.dataset.shareUrl||window.location.href;
+  let copied=false;
+  try{
+    if(navigator.clipboard&&window.isSecureContext){
+      await navigator.clipboard.writeText(shareUrl);
+      copied=true;
+    }
+  }catch(error){}
+
+  if(!copied){
+    const temporary=document.createElement('textarea');
+    temporary.value=shareUrl;
+    temporary.setAttribute('readonly','');
+    temporary.style.position='fixed';
+    temporary.style.opacity='0';
+    document.body.appendChild(temporary);
+    temporary.select();
+    copied=document.execCommand('copy');
+    temporary.remove();
+  }
+
+  if(copied){
+    const original=button.innerHTML;
+    button.innerHTML='<i class="fa-solid fa-check"></i> '+(document.documentElement.lang.startsWith('es')?'Enlace copiado':'Link copiado');
+    setTimeout(()=>{button.innerHTML=original},2200);
+  }else{
+    window.prompt(document.documentElement.lang.startsWith('es')?'Copie el enlace del inmueble:':'Copie o link do imóvel:',shareUrl);
+  }
+}
+
 function openDetail(id){
   const p=properties.find(x=>x.id===id);
   if(!p) return;
@@ -451,7 +593,7 @@ function updateMapMarkers(){
     limites.push(coordenadas);
     const preco=`${p.moeda||'USD'} ${Number(p.preco).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
     const m=L.marker(coordenadas).addTo(map_instance);
-    m.bindPopup(`<div style="min-width:180px"><strong style="font-size:13px">${mapEscape(p.titulo)}</strong><br><span style="font-size:12px;color:#888">${mapEscape(p.regiao)}</span><br><strong style="color:#0A1628">${mapEscape(preco)}</strong><br><a href="imovel.php?id=${Number(p.id)}" style="color:#C9963A;font-size:12px;font-weight:600">Ver detalhes →</a></div>`);
+    m.bindPopup(`<div style="min-width:180px"><strong style="font-size:13px">${mapEscape(p.titulo)}</strong><br><span style="font-size:12px;color:#888">${mapEscape(p.regiao)}</span><br><strong style="color:#0A1628">${mapEscape(preco)}</strong><br><a href="imovel.php?id=${Number(p.id)}&lang=${document.documentElement.lang.startsWith('es')?'es':'pt'}" style="color:#C9963A;font-size:12px;font-weight:600">Ver detalhes →</a></div>`);
   });
   if(limites.length) map_instance.fitBounds(limites,{padding:[35,35],maxZoom:15});
 }

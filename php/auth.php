@@ -13,6 +13,19 @@ function iniciarSessaoSegura(): void
         throw new RuntimeException('Nao foi possivel iniciar a sessao.');
     }
 
+    $caminhoSessao = session_save_path();
+    if ($caminhoSessao === '' || !is_dir($caminhoSessao) || !is_writable($caminhoSessao)) {
+        $caminhoAlternativo = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR)
+            . DIRECTORY_SEPARATOR
+            . 'jota-imoveis-sessions';
+
+        if (!is_dir($caminhoAlternativo) && !mkdir($caminhoAlternativo, 0700, true) && !is_dir($caminhoAlternativo)) {
+            throw new RuntimeException('Nao foi possivel preparar o armazenamento da sessao.');
+        }
+
+        session_save_path($caminhoAlternativo);
+    }
+
     $conexaoSegura = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     session_set_cookie_params([
         'lifetime' => 0,
@@ -21,7 +34,9 @@ function iniciarSessaoSegura(): void
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
-    session_start();
+    if (!session_start()) {
+        throw new RuntimeException('Nao foi possivel iniciar a sessao.');
+    }
 }
 
 function estaLogado(): bool
