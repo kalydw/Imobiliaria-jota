@@ -94,7 +94,12 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
       </div>
 
       <div class="catalog-layout">
-        <aside class="filters-panel">
+        <button type="button" class="catalog-filters-toggle" aria-expanded="false" aria-controls="catalog-filters-panel" data-closed-label="<?= e(t('catalog.filter_title')) ?>" data-open-label="<?= e(t('catalog.close_filters')) ?>">
+          <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+          <span data-filters-toggle-label><?= e(t('catalog.filter_title')) ?></span>
+          <i class="fa-solid fa-chevron-down catalog-filters-toggle-arrow" aria-hidden="true"></i>
+        </button>
+        <aside class="filters-panel" id="catalog-filters-panel">
           <div class="catalog-filter-heading"><i class="fa-solid fa-sliders"></i><div><h2><?= e(t('catalog.filter_title')) ?></h2><p><?= e(t('catalog.filter_text')) ?></p></div></div>
           <form method="get" action="catalogo.php"><input type="hidden" name="lang" value="<?= e(idiomaAtual()) ?>">
             <div class="filter-group"><label class="filter-label" for="busca"><?= e(t('catalog.search')) ?></label><input type="text" id="busca" name="busca" value="<?= e($filtros['busca']) ?>" placeholder="<?= e(t('catalog.search_placeholder')) ?>"></div>

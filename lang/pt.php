@@ -40,7 +40,7 @@ return [
     'catalog.hero_text' => 'Explore os imóveis disponíveis em Ciudad del Este e refine a busca por região, faculdade, tipo, preço e características.',
     'catalog.organized' => 'Dados organizados', 'catalog.photos' => 'Fotos dos imóveis', 'catalog.filters_complete' => 'Filtros completos',
     'catalog.direct' => 'Atendimento direto', 'catalog.start_help' => 'Não sabe por onde começar? Conte o que procura.',
-    'catalog.filter_title' => 'Filtrar apartamentos', 'catalog.filter_text' => 'Combine os campos para encontrar opções mais próximas do que você precisa.',
+    'catalog.filter_title' => 'Filtrar apartamentos', 'catalog.close_filters' => 'Fechar filtros', 'catalog.filter_text' => 'Combine os campos para encontrar opções mais próximas do que você precisa.',
     'catalog.search' => 'Buscar', 'catalog.search_placeholder' => 'Título, endereço ou região...', 'catalog.region' => 'Bairro / Região', 'catalog.all' => 'Todas',
     'catalog.college' => 'Faculdade próxima', 'catalog.all_colleges' => 'Todas as faculdades', 'catalog.type' => 'Tipo', 'catalog.all_m' => 'Todos',
     'catalog.bedrooms' => 'Quartos', 'catalog.status' => 'Status', 'catalog.public_status' => 'Disponíveis e reservados', 'catalog.available_status' => 'Disponível', 'catalog.reserved_status' => 'Reservado',

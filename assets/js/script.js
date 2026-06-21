@@ -139,6 +139,7 @@ let contact_map_instance=null;
 document.addEventListener('DOMContentLoaded',()=>{
   initPageTransitions();
   initThemeToggle();
+  initCatalogFiltersToggle();
   initScrollReveals();
   if(document.getElementById('featured-grid')) renderFeatured();
   if(document.getElementById('team-grid')) renderTeam();
@@ -161,6 +162,28 @@ document.addEventListener('DOMContentLoaded',()=>{
   window.addEventListener('scroll',handleScroll);
   setTimeout(()=>{window.scrollY>0&&handleScroll()},100);
 });
+
+function initCatalogFiltersToggle(){
+  const button=document.querySelector('.catalog-filters-toggle');
+  const panel=document.getElementById('catalog-filters-panel');
+  if(!button||!panel) return;
+
+  const label=button.querySelector('[data-filters-toggle-label]');
+  const media=window.matchMedia('(max-width: 768px)');
+  const setOpen=open=>{
+    const mobileOpen=media.matches&&open;
+    panel.classList.toggle('is-open',mobileOpen);
+    button.classList.toggle('is-open',mobileOpen);
+    button.setAttribute('aria-expanded',String(mobileOpen));
+    if(label) label.textContent=mobileOpen?button.dataset.openLabel:button.dataset.closedLabel;
+  };
+
+  button.addEventListener('click',()=>setOpen(!panel.classList.contains('is-open')));
+  const handleBreakpoint=()=>setOpen(false);
+  if(media.addEventListener) media.addEventListener('change',handleBreakpoint);
+  else media.addListener(handleBreakpoint);
+  setOpen(false);
+}
 
 function initPageTransitions(){
   const publicPages=['home','catalog','regions','contact','detail','about','links'];
