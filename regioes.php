@@ -50,6 +50,7 @@ $adminLogado = estaLogado();
         <a href="<?= e(urlComIdioma('index.php')) ?>" id="nav-home"><?= e(t('nav.home')) ?></a>
         <a href="<?= e(urlComIdioma('catalogo.php')) ?>" id="nav-catalog"><?= e(t('nav.properties')) ?></a>
         <a href="<?= e(urlComIdioma('regioes.php')) ?>" class="active"><?= e(t('nav.regions')) ?></a>
+        <a href="<?= e(urlComIdioma('sobre.php')) ?>"><?= e(t('nav.about')) ?></a>
         <a href="<?= e(urlComIdioma('contato.php')) ?>" id="nav-contact"><?= e(t('nav.contact')) ?></a>
       </nav>
       <div class="language-switcher" aria-label="Idioma"><a href="<?= e(urlTrocarIdioma('pt')) ?>" class="<?= idiomaAtual() === 'pt' ? 'active' : '' ?>">PT</a><span>|</span><a href="<?= e(urlTrocarIdioma('es')) ?>" class="<?= idiomaAtual() === 'es' ? 'active' : '' ?>">ES</a></div>
@@ -63,6 +64,7 @@ $adminLogado = estaLogado();
     <a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a>
     <a href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= e(t('nav.properties')) ?></a>
     <a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a>
+    <a href="<?= e(urlComIdioma('sobre.php')) ?>"><?= e(t('nav.about')) ?></a>
     <a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a>
   </nav>
 </header>
@@ -172,6 +174,7 @@ $adminLogado = estaLogado();
           <a href="<?= e(urlComIdioma('catalogo.php')) ?>">Catálogo de Apartamentos</a>
           <a href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= e(t('nav.properties')) ?></a>
           <a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a>
+          <a href="<?= e(urlComIdioma('sobre.php')) ?>"><?= e(t('nav.about')) ?></a>
           <a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a>
         </div>
       </div>

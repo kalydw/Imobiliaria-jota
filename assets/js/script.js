@@ -201,16 +201,16 @@ function initThemeToggle(){
 }
 
 function initScrollReveals(){
-  const publicPages=['home','catalog','regions','contact','detail'];
+  const publicPages=['home','catalog','regions','contact','detail','about'];
   if(!publicPages.includes(document.body.dataset.page)||window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   if(!('IntersectionObserver' in window)) return;
   const groups=[
     {selector:'main .section-tag,main .section-title,main .section-sub',motion:'reveal-up'},
-    {selector:'.prop-card,.property-support-card,.faculty-card,.home-benefits-grid article',motion:'reveal-scale'},
+    {selector:'.prop-card,.property-support-card,.faculty-card,.home-benefits-grid article,.about-purpose-grid article,.about-audience-grid span',motion:'reveal-scale'},
     {selector:'.home-help-grid article,.catalog-sidebar-support article',motion:'reveal-scale'},
     {selector:'.home-welcome-points article,.home-regions-callout,.contact-form,.detail-property-panel',motion:'reveal-right'},
-    {selector:'.home-guidance-panel,.filters-panel,.contact-info,.detail-top-gallery,.catalog-hero-copy',motion:'reveal-left'},
+    {selector:'.home-guidance-panel,.filters-panel,.contact-info,.detail-top-gallery,.catalog-hero-copy,.about-mission-photo',motion:'reveal-left'},
     {selector:'.catalog-hero-help',motion:'reveal-right'},
     {selector:'.catalog-sort-bar,.catalog-empty,.detail-content-card,.cta-banner .container,.catalog-bottom-cta',motion:'reveal-up'}
   ];
