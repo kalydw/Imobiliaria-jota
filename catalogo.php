@@ -71,13 +71,13 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
   <div class="container"><div class="header-inner">
     <a href="<?= e(urlComIdioma('index.php')) ?>" class="logo"><span class="brand-logo-mark" aria-hidden="true"><img src="assets/images/logo-dark.png" alt=""></span><div class="logo-text">Jota <span>Imóveis</span></div></a>
     <nav class="nav-links">
-      <a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="active"><?= e(t('nav.properties')) ?></a><a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a><a href="<?= e(urlComIdioma('sobre.php')) ?>"><?= e(t('nav.about')) ?></a><a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a>
+      <a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="active"><?= e(t('nav.properties')) ?></a><a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a><a href="<?= e(urlComIdioma('sobre.php')) ?>"><?= e(t('nav.about')) ?></a><a href="links.php"><?= e(t('nav.links')) ?></a><a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a>
     </nav>
     <div class="language-switcher" aria-label="Idioma"><a href="<?= e(urlTrocarIdioma('pt')) ?>" class="<?= idiomaAtual() === 'pt' ? 'active' : '' ?>">PT</a><span>|</span><a href="<?= e(urlTrocarIdioma('es')) ?>" class="<?= idiomaAtual() === 'es' ? 'active' : '' ?>">ES</a></div>
     <button type="button" class="theme-toggle" data-theme-toggle aria-label="<?= e(t('theme.activate_dark')) ?>" aria-pressed="false"><i class="fa-solid fa-moon"></i><span><?= e(t('theme.dark')) ?></span></button>
     <button class="mobile-toggle" onclick="toggleMobile()" aria-label="Menu"><span></span><span></span><span></span></button>
   </div></div>
-  <nav class="mobile-menu" id="mobile-menu"><a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a><a href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= e(t('nav.properties')) ?></a><a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a><a href="<?= e(urlComIdioma('sobre.php')) ?>"><?= e(t('nav.about')) ?></a><a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a></nav>
+  <nav class="mobile-menu" id="mobile-menu"><a href="<?= e(urlComIdioma('index.php')) ?>"><?= e(t('nav.home')) ?></a><a href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= e(t('nav.properties')) ?></a><a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a><a href="<?= e(urlComIdioma('sobre.php')) ?>"><?= e(t('nav.about')) ?></a><a href="links.php"><?= e(t('nav.links')) ?></a><a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a></nav>
 </header>
 
 <main id="page-catalog" style="padding-top:72px">

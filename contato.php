@@ -53,6 +53,7 @@ $statusEnvio = (string) ($_GET['envio'] ?? '');
         <a href="<?= e(urlComIdioma('catalogo.php')) ?>" id="nav-catalog"><?= e(t('nav.properties')) ?></a>
         <a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a>
         <a href="<?= e(urlComIdioma('sobre.php')) ?>"><?= e(t('nav.about')) ?></a>
+        <a href="links.php"><?= e(t('nav.links')) ?></a>
         <a href="<?= e(urlComIdioma('contato.php')) ?>" class="active" id="nav-contact"><?= e(t('nav.contact')) ?></a>
       </nav>
       <div class="language-switcher" aria-label="Idioma"><a href="<?= e(urlTrocarIdioma('pt')) ?>" class="<?= idiomaAtual() === 'pt' ? 'active' : '' ?>">PT</a><span>|</span><a href="<?= e(urlTrocarIdioma('es')) ?>" class="<?= idiomaAtual() === 'es' ? 'active' : '' ?>">ES</a></div>
@@ -67,6 +68,7 @@ $statusEnvio = (string) ($_GET['envio'] ?? '');
     <a href="<?= e(urlComIdioma('catalogo.php')) ?>"><?= e(t('nav.properties')) ?></a>
     <a href="<?= e(urlComIdioma('regioes.php')) ?>"><?= e(t('nav.regions')) ?></a>
     <a href="<?= e(urlComIdioma('sobre.php')) ?>"><?= e(t('nav.about')) ?></a>
+    <a href="links.php"><?= e(t('nav.links')) ?></a>
     <a href="<?= e(urlComIdioma('contato.php')) ?>"><?= e(t('nav.contact')) ?></a>
   </nav>
 </header>

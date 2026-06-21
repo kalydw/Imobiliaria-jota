@@ -1,7 +1,7 @@
 <?php
 $pt = require __DIR__ . '/pt.php';
 return array_replace($pt, [
-    'nav.home' => 'Inicio', 'nav.properties' => 'Apartamentos', 'nav.regions' => 'Zonas', 'nav.about' => 'Nosotros', 'nav.contact' => 'Contacto',
+    'nav.home' => 'Inicio', 'nav.properties' => 'Apartamentos', 'nav.regions' => 'Zonas', 'nav.about' => 'Nosotros', 'nav.links' => 'Enlaces', 'nav.contact' => 'Contacto',
     'theme.dark' => 'Oscuro', 'theme.light' => 'Claro', 'theme.activate_dark' => 'Activar tema oscuro', 'theme.activate_light' => 'Activar tema claro',
     'common.whatsapp' => 'Hablar por WhatsApp', 'common.details' => 'Ver detalles', 'common.catalog' => 'Ver catálogo', 'common.back_catalog' => 'Volver al catálogo',
     'common.navigation' => 'Navegación', 'common.service' => 'Atención', 'common.owner' => 'Área del propietario', 'common.panel' => 'Panel', 'common.rights' => '© 2026 Jota Imóveis. Todos los derechos reservados.', 'common.contact_team' => 'Hablar con el equipo',
@@ -60,4 +60,9 @@ return array_replace($pt, [
     'about.audience_tag' => 'Atención para diferentes caminos', 'about.audience_title' => 'Para quién es ideal JOTA',
     'about.audience1' => 'Estudiantes de Medicina', 'about.audience2' => 'Universitarios en Ciudad del Este', 'about.audience3' => 'Familias en mudanza', 'about.audience4' => 'Profesionales que buscan vivienda', 'about.audience5' => 'Personas que desean alquilar con más seguridad',
     'about.cta_title' => '¿Necesita encontrar un inmueble en Ciudad del Este?', 'about.cta_text' => 'Será un placer ayudarle a encontrar un lugar seguro, bien ubicado y adecuado para su rutina.',
+    'links.title' => 'Enlaces | Jota Imóveis', 'links.description' => 'Enlaces oficiales de Jota Imóveis: sitio, WhatsApp, Instagram e inmuebles disponibles.',
+    'links.official' => 'Enlaces oficiales', 'links.subtitle' => 'Asesoría Inmobiliaria',
+    'links.intro' => 'Encuentre apartamentos e inmuebles en Ciudad del Este con atención directa por WhatsApp.',
+    'links.website' => 'Acceder al sitio', 'links.whatsapp' => 'Hablar por WhatsApp', 'links.instagram' => 'Instagram',
+    'links.properties' => 'Ver inmuebles disponibles', 'links.service' => 'Hablar con atención',
 ]);

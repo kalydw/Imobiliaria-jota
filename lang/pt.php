@@ -1,6 +1,6 @@
 <?php
 return [
-    'site.name' => 'Jota Imóveis', 'nav.home' => 'Início', 'nav.properties' => 'Apartamentos', 'nav.regions' => 'Regiões', 'nav.about' => 'Sobre', 'nav.contact' => 'Contato',
+    'site.name' => 'Jota Imóveis', 'nav.home' => 'Início', 'nav.properties' => 'Apartamentos', 'nav.regions' => 'Regiões', 'nav.about' => 'Sobre', 'nav.links' => 'Links', 'nav.contact' => 'Contato',
     'theme.dark' => 'Escuro', 'theme.light' => 'Claro', 'theme.activate_dark' => 'Ativar tema escuro', 'theme.activate_light' => 'Ativar tema claro',
     'common.whatsapp' => 'Falar no WhatsApp', 'common.details' => 'Ver detalhes', 'common.catalog' => 'Ver catálogo', 'common.back_catalog' => 'Voltar ao catálogo',
     'common.navigation' => 'Navegação', 'common.service' => 'Atendimento', 'common.owner' => 'Área do proprietário', 'common.panel' => 'Painel',
@@ -91,4 +91,9 @@ return [
     'about.audience_tag' => 'Atendimento para diferentes jornadas', 'about.audience_title' => 'Para quem a JOTA é ideal',
     'about.audience1' => 'Estudantes de Medicina', 'about.audience2' => 'Universitários em Ciudad del Este', 'about.audience3' => 'Famílias em mudança', 'about.audience4' => 'Profissionais buscando moradia', 'about.audience5' => 'Pessoas que desejam alugar com mais segurança',
     'about.cta_title' => 'Precisa encontrar um imóvel em Ciudad del Este?', 'about.cta_text' => 'Será um prazer ajudar você a encontrar um lugar seguro, bem localizado e adequado para sua rotina.',
+    'links.title' => 'Links | Jota Imóveis', 'links.description' => 'Links oficiais da Jota Imóveis: site, WhatsApp, Instagram e imóveis disponíveis.',
+    'links.official' => 'Links oficiais', 'links.subtitle' => 'Assessoria Imobiliária',
+    'links.intro' => 'Encontre apartamentos e imóveis em Ciudad del Este com atendimento direto pelo WhatsApp.',
+    'links.website' => 'Acessar site', 'links.whatsapp' => 'Chamar no WhatsApp', 'links.instagram' => 'Instagram',
+    'links.properties' => 'Ver imóveis disponíveis', 'links.service' => 'Falar com atendimento',
 ];
