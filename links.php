@@ -7,6 +7,8 @@ require_once __DIR__ . '/php/funcoes.php';
 $mensagemWhatsApp = idiomaAtual() === 'es'
     ? 'Hola, llegué por el sitio de Jota Imóveis y quiero más información.'
     : 'Olá, vim pelo site da Jota Imóveis e quero mais informações.';
+$urlCanonica = urlSeoPublica('links');
+$imagemSocial = urlAbsolutaSite('assets/images/logo-dark.png');
 ?>
 <!DOCTYPE html>
 <html lang="<?= e(idiomaHtml()) ?>">
@@ -17,6 +19,21 @@ $mensagemWhatsApp = idiomaAtual() === 'es'
   <title><?= e(t('links.title')) ?></title>
   <meta name="description" content="<?= e(t('links.description')) ?>">
   <meta name="robots" content="index, follow">
+  <meta property="og:title" content="<?= e(t('links.title')) ?>">
+  <meta property="og:description" content="<?= e(t('links.description')) ?>">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="<?= e($urlCanonica) ?>">
+  <meta property="og:image" content="<?= e($imagemSocial) ?>">
+  <meta property="og:image:alt" content="Logo da JOTA Imóveis">
+  <meta property="og:site_name" content="JOTA Imóveis">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<?= e(t('links.title')) ?>">
+  <meta name="twitter:description" content="<?= e(t('links.description')) ?>">
+  <meta name="twitter:image" content="<?= e($imagemSocial) ?>">
+  <link rel="canonical" href="<?= e($urlCanonica) ?>">
+  <link rel="alternate" hreflang="pt-BR" href="<?= e(urlSeoPublica('links', 'pt')) ?>">
+  <link rel="alternate" hreflang="es" href="<?= e(urlSeoPublica('links', 'es')) ?>">
+  <link rel="alternate" hreflang="x-default" href="<?= e(urlSeoPublica('links', 'pt')) ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -33,8 +50,8 @@ $mensagemWhatsApp = idiomaAtual() === 'es'
         <a href="<?= e(urlTrocarIdioma('es')) ?>" class="<?= idiomaAtual() === 'es' ? 'active' : '' ?>" lang="es">ES</a>
       </nav>
       <div class="links-brand">
-        <img class="links-brand-logo links-brand-logo-light" src="assets/images/logo-light.png" alt="Jota Imóveis">
-        <img class="links-brand-logo links-brand-logo-dark" src="assets/images/logo-dark.png" alt="Jota Imóveis">
+        <img class="links-brand-logo links-brand-logo-light" src="assets/images/logo-light.png" width="1254" height="1254" alt="Logo da JOTA Imóveis">
+        <img class="links-brand-logo links-brand-logo-dark" src="assets/images/logo-dark.png" width="1254" height="1254" alt="Logo da JOTA Imóveis">
       </div>
       <p class="links-eyebrow"><?= e(t('links.official')) ?></p>
       <h1 id="links-title">Jota Imóveis</h1>

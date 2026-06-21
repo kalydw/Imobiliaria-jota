@@ -53,6 +53,21 @@ function urlAbsolutaSite(string $caminho): string
     return baseUrlSite() . '/' . ltrim($caminho, '/');
 }
 
+function urlSeoPublica(string $rota = '', ?string $idioma = null): string
+{
+    $url = rtrim(baseUrlSite(), '/') . '/';
+    if ($rota !== '') {
+        $url .= trim($rota, '/');
+    }
+
+    $idioma = $idioma ?? (function_exists('idiomaAtual') ? idiomaAtual() : 'pt');
+    if ($idioma === 'es') {
+        $url .= (str_contains($url, '?') ? '&' : '?') . 'lang=es';
+    }
+
+    return $url;
+}
+
 function slugLinkCurto(string $texto): string
 {
     $textoAscii = function_exists('iconv') ? iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $texto) : false;

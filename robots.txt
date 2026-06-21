@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin.php
+Disallow: /login.php
+Disallow: /logout.php
+Disallow: /php/
+Disallow: /database/
+Disallow: /salvar_
+Disallow: /excluir_
+Disallow: /atualizar_
+
+Sitemap: https://jotaimoveis.com.py/sitemap.xml

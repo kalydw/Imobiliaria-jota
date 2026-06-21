@@ -44,6 +44,8 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
     'latitude' => $imovel['latitude'] !== null ? (float) $imovel['latitude'] : null,
     'longitude' => $imovel['longitude'] !== null ? (float) $imovel['longitude'] : null,
 ], $imoveis);
+$urlCanonica = urlSeoPublica('imoveis');
+$imagemSocial = urlAbsolutaSite('assets/images/logo-dark.png');
 ?>
 <!DOCTYPE html>
 <html lang="<?= e(idiomaHtml()) ?>">
@@ -52,8 +54,21 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('jota-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
 <meta name="description" content="<?= e(t('catalog.description')) ?>">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="<?= e(t('catalog.title')) ?>">
+<meta property="og:description" content="<?= e(t('catalog.description')) ?>">
+<meta property="og:type" content="website">
+<meta property="og:url" content="<?= e($urlCanonica) ?>">
+<meta property="og:image" content="<?= e($imagemSocial) ?>">
+<meta property="og:image:alt" content="JOTA Imóveis - apartamentos em Ciudad del Este">
+<meta property="og:site_name" content="JOTA Imóveis">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= e(t('catalog.title')) ?>">
+<meta name="twitter:description" content="<?= e(t('catalog.description')) ?>">
+<meta name="twitter:image" content="<?= e($imagemSocial) ?>">
 <title><?= e(t('catalog.title')) ?></title>
-<link rel="alternate" hreflang="pt-BR" href="<?= e(urlHreflang('pt')) ?>"><link rel="alternate" hreflang="es" href="<?= e(urlHreflang('es')) ?>"><link rel="alternate" hreflang="x-default" href="<?= e(urlHreflang('pt')) ?>">
+<link rel="canonical" href="<?= e($urlCanonica) ?>">
+<link rel="alternate" hreflang="pt-BR" href="<?= e(urlSeoPublica('imoveis', 'pt')) ?>"><link rel="alternate" hreflang="es" href="<?= e(urlSeoPublica('imoveis', 'es')) ?>"><link rel="alternate" hreflang="x-default" href="<?= e(urlSeoPublica('imoveis', 'pt')) ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">

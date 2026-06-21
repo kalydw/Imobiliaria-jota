@@ -19,6 +19,32 @@ try {
     error_log('Erro ao carregar imóveis da home: ' . $erro->getMessage());
     $erroDestaques = true;
 }
+$urlCanonica = urlSeoPublica();
+$imagemSocial = urlAbsolutaSite($imagemHero);
+$logoSeo = urlAbsolutaSite('assets/images/logo-dark.png');
+$dadosEstruturados = [
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        [
+            '@type' => ['Organization', 'RealEstateAgent'],
+            '@id' => $urlCanonica . '#organization',
+            'name' => 'JOTA Imóveis',
+            'url' => $urlCanonica,
+            'logo' => ['@type' => 'ImageObject', 'url' => $logoSeo],
+            'telephone' => '+5581981547659',
+            'areaServed' => ['@type' => 'City', 'name' => 'Ciudad del Este'],
+            'sameAs' => ['https://www.instagram.com/imoveisjotacde/'],
+        ],
+        [
+            '@type' => 'WebSite',
+            '@id' => $urlCanonica . '#website',
+            'url' => $urlCanonica,
+            'name' => 'JOTA Imóveis',
+            'publisher' => ['@id' => $urlCanonica . '#organization'],
+            'inLanguage' => ['pt-BR', 'es'],
+        ],
+    ],
+];
 ?>
 <!DOCTYPE html>
 <html lang="<?= e(idiomaHtml()) ?>">
@@ -27,17 +53,26 @@ try {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('jota-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
 <meta name="description" content="<?= e(t('home.description')) ?>">
+<meta name="robots" content="index, follow">
 <meta name="keywords" content="apartamentos Ciudad del Este, aluguel Paraguai, apartamentos para estudantes, UCP, Universidad del Este, UNINTER, Região do Lago, Avenida São José, Plaza City">
 <meta name="author" content="Jota Imóveis">
-<meta property="og:title" content="Jota Imóveis - Apartamentos para Alugar em Ciudad del Este">
-<meta property="og:description" content="Encontre apartamentos para estudantes em Ciudad del Este, próximos às principais faculdades, hospitais e regiões estratégicas.">
+<meta property="og:title" content="<?= e(t('home.title')) ?>">
+<meta property="og:description" content="<?= e(t('home.description')) ?>">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://jotaimoveis.com.py">
-<meta property="og:image" content="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200">
+<meta property="og:url" content="<?= e($urlCanonica) ?>">
+<meta property="og:image" content="<?= e($imagemSocial) ?>">
+<meta property="og:image:alt" content="JOTA Imóveis em Ciudad del Este">
+<meta property="og:site_name" content="JOTA Imóveis">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= e(t('home.title')) ?>">
+<meta name="twitter:description" content="<?= e(t('home.description')) ?>">
+<meta name="twitter:image" content="<?= e($imagemSocial) ?>">
 <title><?= e(t('home.title')) ?></title>
-<link rel="alternate" hreflang="pt-BR" href="<?= e(urlHreflang('pt')) ?>">
-<link rel="alternate" hreflang="es" href="<?= e(urlHreflang('es')) ?>">
-<link rel="alternate" hreflang="x-default" href="<?= e(urlHreflang('pt')) ?>">
+<link rel="canonical" href="<?= e($urlCanonica) ?>">
+<link rel="alternate" hreflang="pt-BR" href="<?= e(urlSeoPublica('', 'pt')) ?>">
+<link rel="alternate" hreflang="es" href="<?= e(urlSeoPublica('', 'es')) ?>">
+<link rel="alternate" hreflang="x-default" href="<?= e(urlSeoPublica('', 'pt')) ?>">
+<script type="application/ld+json"><?= json_encode($dadosEstruturados, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">

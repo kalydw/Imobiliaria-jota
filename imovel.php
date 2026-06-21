@@ -56,7 +56,9 @@ $urlCompartilhamento = $imovel
     ? ($codigoCurto !== null ? urlCurtaImovel($codigoCurto) : urlAbsolutaSite('imovel.php?id=' . (int) $imovel['id']))
     : urlAbsolutaSite('catalogo.php');
 $descricaoSocial = $imovel ? ($imovel['descricao_curta'] ?: $imovel['titulo']) : t('property.not_found');
-$imagemSocial = $imovel && $galeria ? urlAbsolutaSite((string) $galeria[0]) : '';
+$imagemSocial = $imovel && $galeria ? urlAbsolutaSite((string) $galeria[0]) : urlAbsolutaSite('assets/images/logo-dark.png');
+$rotaCanonica = $imovel ? 'imovel/' . (int) $imovel['id'] : 'imoveis';
+$urlCanonica = urlSeoPublica($rotaCanonica);
 ?>
 <!DOCTYPE html>
 <html lang="<?= e(idiomaHtml()) ?>">
@@ -65,14 +67,22 @@ $imagemSocial = $imovel && $galeria ? urlAbsolutaSite((string) $galeria[0]) : ''
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('jota-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
 <meta name="description" content="<?= e($descricaoSocial) ?>">
+<meta name="robots" content="<?= $imovel ? 'index, follow' : 'noindex, follow' ?>">
 <title><?= $imovel ? e($imovel['titulo']) . ' | Jota Imóveis' : e(t('property.not_found')) . ' | Jota Imóveis' ?></title>
-<link rel="alternate" hreflang="pt-BR" href="<?= e(urlHreflang('pt')) ?>"><link rel="alternate" hreflang="es" href="<?= e(urlHreflang('es')) ?>"><link rel="alternate" hreflang="x-default" href="<?= e(urlHreflang('pt')) ?>">
+<link rel="canonical" href="<?= e($urlCanonica) ?>">
+<link rel="alternate" hreflang="pt-BR" href="<?= e(urlSeoPublica($rotaCanonica, 'pt')) ?>"><link rel="alternate" hreflang="es" href="<?= e(urlSeoPublica($rotaCanonica, 'es')) ?>"><link rel="alternate" hreflang="x-default" href="<?= e(urlSeoPublica($rotaCanonica, 'pt')) ?>">
 <?php if ($imovel): ?>
 <meta property="og:title" content="<?= e($imovel['titulo']) ?> | Jota Imóveis">
 <meta property="og:description" content="<?= e($descricaoSocial) ?>">
 <meta property="og:type" content="website">
-<meta property="og:url" content="<?= e($urlCompartilhamento) ?>">
-<?php if ($imagemSocial !== ''): ?><meta property="og:image" content="<?= e($imagemSocial) ?>"><?php endif; ?>
+<meta property="og:url" content="<?= e($urlCanonica) ?>">
+<meta property="og:image" content="<?= e($imagemSocial) ?>">
+<meta property="og:image:alt" content="<?= e($imovel['titulo']) ?> em Ciudad del Este">
+<meta property="og:site_name" content="JOTA Imóveis">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= e($imovel['titulo']) ?> | Jota Imóveis">
+<meta name="twitter:description" content="<?= e($descricaoSocial) ?>">
+<meta name="twitter:image" content="<?= e($imagemSocial) ?>">
 <?php endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -121,7 +131,7 @@ $imagemSocial = $imovel && $galeria ? urlAbsolutaSite((string) $galeria[0]) : ''
             <?php if (count($galeria) > 1): ?>
               <div class="detail-carousel-thumbs" aria-label="<?= idiomaAtual() === 'es' ? 'Miniaturas de la galería' : 'Miniaturas da galeria' ?>">
                 <?php foreach ($galeria as $indice => $imagem): ?>
-                  <button type="button" class="detail-carousel-thumb <?= $indice === 0 ? 'active' : '' ?>" data-carousel-thumb="<?= $indice ?>" aria-label="Ver foto <?= $indice + 1 ?>"><img src="<?= e($imagem) ?>" alt=""></button>
+                  <button type="button" class="detail-carousel-thumb <?= $indice === 0 ? 'active' : '' ?>" data-carousel-thumb="<?= $indice ?>" aria-label="Ver foto <?= $indice + 1 ?>"><img src="<?= e($imagem) ?>" loading="lazy" alt="Miniatura de <?= e($imovel['titulo']) ?> — foto <?= $indice + 1 ?>"></button>
                 <?php endforeach; ?>
               </div>
             <?php endif; ?>

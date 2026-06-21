@@ -7,6 +7,8 @@ require_once __DIR__ . '/php/auth.php';
 
 $adminLogado = estaLogado();
 $fotoPrincipal = 'assets/images/jonas-fundador-hero.png';
+$urlCanonica = urlSeoPublica('sobre');
+$imagemSocial = urlAbsolutaSite($fotoPrincipal);
 ?>
 <!DOCTYPE html>
 <html lang="<?= e(idiomaHtml()) ?>">
@@ -16,14 +18,22 @@ $fotoPrincipal = 'assets/images/jonas-fundador-hero.png';
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('jota-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
 <title><?= e(t('about.title')) ?></title>
 <meta name="description" content="<?= e(t('about.description')) ?>">
+<meta name="robots" content="index, follow">
 <meta property="og:title" content="<?= e(t('about.title')) ?>">
 <meta property="og:description" content="<?= e(t('about.description')) ?>">
 <meta property="og:type" content="website">
-<meta property="og:url" content="<?= e(urlHreflang(idiomaAtual())) ?>">
-<meta property="og:image" content="<?= e(urlAbsolutaSite($fotoPrincipal)) ?>">
-<link rel="alternate" hreflang="pt-BR" href="<?= e(urlHreflang('pt')) ?>">
-<link rel="alternate" hreflang="es" href="<?= e(urlHreflang('es')) ?>">
-<link rel="alternate" hreflang="x-default" href="<?= e(urlHreflang('pt')) ?>">
+<meta property="og:url" content="<?= e($urlCanonica) ?>">
+<meta property="og:image" content="<?= e($imagemSocial) ?>">
+<meta property="og:image:alt" content="Jonas, fundador da JOTA Imóveis">
+<meta property="og:site_name" content="JOTA Imóveis">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= e(t('about.title')) ?>">
+<meta name="twitter:description" content="<?= e(t('about.description')) ?>">
+<meta name="twitter:image" content="<?= e($imagemSocial) ?>">
+<link rel="canonical" href="<?= e($urlCanonica) ?>">
+<link rel="alternate" hreflang="pt-BR" href="<?= e(urlSeoPublica('sobre', 'pt')) ?>">
+<link rel="alternate" hreflang="es" href="<?= e(urlSeoPublica('sobre', 'es')) ?>">
+<link rel="alternate" hreflang="x-default" href="<?= e(urlSeoPublica('sobre', 'pt')) ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -63,7 +73,7 @@ $fotoPrincipal = 'assets/images/jonas-fundador-hero.png';
         <p><?= e(t('about.hero_text')) ?></p>
         <div class="about-page-hero-actions"><a href="<?= e(urlComIdioma('catalogo.php')) ?>" class="btn btn-primary"><?= e(t('home.available')) ?></a><a href="https://wa.me/5581981547659" class="btn btn-outline" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> <?= e(t('common.whatsapp')) ?></a></div>
       </div>
-      <figure class="about-page-hero-photo"><img src="<?= e($fotoPrincipal) ?>" alt="Jonas, fundador da JOTA Imobiliária"></figure>
+      <figure class="about-page-hero-photo"><img src="<?= e($fotoPrincipal) ?>" width="740" height="1600" alt="Jonas, fundador da JOTA Imóveis"></figure>
     </div>
   </section>
 
@@ -87,7 +97,7 @@ $fotoPrincipal = 'assets/images/jonas-fundador-hero.png';
 
   <section class="section about-mission-section">
     <div class="container container-wide about-mission-grid">
-      <figure class="about-mission-photo"><img src="assets/images/jonas-fundador-missao.png" alt="Jonas, fundador da JOTA Imobiliária"></figure>
+      <figure class="about-mission-photo"><img src="assets/images/jonas-fundador-missao.png" width="743" height="1600" loading="lazy" alt="Jonas, fundador da JOTA Imóveis"></figure>
       <div class="about-mission-copy"><div class="section-tag"><?= e(t('about.mission_tag')) ?></div><h2 class="section-title"><?= e(t('about.mission_title')) ?></h2><p><?= e(t('about.mission_p1')) ?></p><p><?= e(t('about.mission_p2')) ?></p><div class="about-mission-signature"><span>Jonas</span><small><?= e(t('about.founder_role')) ?></small></div></div>
     </div>
   </section>

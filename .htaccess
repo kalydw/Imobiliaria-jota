@@ -1,2 +1,7 @@
 RewriteEngine On
 RewriteRule ^links/?$ links.php [L,QSA]
+RewriteRule ^sobre/?$ sobre.php [L,QSA]
+RewriteRule ^imoveis/?$ catalogo.php [L,QSA]
+RewriteRule ^imovel/([0-9]+)/?$ imovel.php?id=$1 [L,QSA]
+RewriteRule ^regioes/?$ regioes.php [L,QSA]
+RewriteRule ^contato/?$ contato.php [L,QSA]

@@ -146,6 +146,7 @@ $valorCliente = static function (string $campo, mixed $padrao = '') use (&$clien
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Encontre apartamentos para alugar em Ciudad del Este, Paraguai. Opções próximas às principais faculdades, hospitais e regiões mais procuradas por estudantes.">
 <meta name="keywords" content="apartamentos Ciudad del Este, aluguel Paraguai, apartamentos para estudantes, UCP, Universidad del Este, UNINTER, Região do Lago, Avenida São José, Plaza City">
 <meta name="author" content="Jota Imóveis">
