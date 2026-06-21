@@ -193,6 +193,7 @@ $imagemSocial = urlAbsolutaSite('assets/images/logo-dark.png');
   <div style="border-top:1px solid rgba(255,255,255,0.08)"><div class="container"><div class="footer-bottom"><p><?= e(t('common.rights')) ?></p><a href="<?= $adminLogado ? 'admin.php' : 'login.php' ?>" class="footer-owner-access"><?= e($adminLogado ? t('common.panel') : t('common.owner')) ?></a></div></div></div>
 </footer>
 
+<div class="developer-credit-bar"><span class="developer-credit">Desenvolvido por <a href="https://kalyd-dev.vercel.app/" target="_blank" rel="noopener noreferrer">Kalyd.dev</a></span></div>
 <script>window.catalogMapProperties = <?= json_encode($imoveisMapa, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="assets/js/script.js"></script>

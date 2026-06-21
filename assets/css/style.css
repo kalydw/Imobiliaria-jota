@@ -1087,6 +1087,14 @@ footer{background:var(--footer-bg);padding:64px 0 0}
 .footer-bottom a:hover{color:var(--gold)}
 .footer-owner-access{color:rgba(255,255,255,.28)!important;font-size:11px!important;letter-spacing:.2px}
 .footer-owner-access:hover{color:rgba(255,255,255,.62)!important}
+.developer-credit-bar{padding:0 16px 15px;background:var(--footer-bg);text-align:center}
+.developer-credit{color:rgba(255,255,255,.32);font-size:10px;letter-spacing:.25px}
+.developer-credit a{color:rgba(255,255,255,.48);font-weight:600;transition:color .25s ease}
+.developer-credit a:hover,.developer-credit a:focus-visible{color:var(--gold-light)}
+.developer-credit a:focus-visible{outline:2px solid rgba(201,150,58,.35);outline-offset:3px;border-radius:2px}
+.links-developer-credit{display:block;margin-top:8px;color:var(--text-secondary)}
+.links-developer-credit a{color:var(--text-secondary)}
+.links-developer-credit a:hover,.links-developer-credit a:focus-visible{color:var(--gold)}
 
 /* ===== CTA BANNER ===== */
 .cta-banner{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);padding:72px 0;text-align:center;position:relative;overflow:hidden}

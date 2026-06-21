@@ -67,6 +67,7 @@ $imagemSocial = urlAbsolutaSite('assets/images/logo-dark.png');
       </nav>
 
       <div class="links-footer">Jota Imóveis <span aria-hidden="true">•</span> Ciudad del Este</div>
+      <span class="developer-credit links-developer-credit">Desenvolvido por <a href="https://kalyd-dev.vercel.app/" target="_blank" rel="noopener noreferrer">Kalyd.dev</a></span>
     </section>
   </main>
   <script src="assets/js/script.js"></script>
