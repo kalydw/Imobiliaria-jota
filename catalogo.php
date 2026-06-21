@@ -83,6 +83,31 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
 <main id="page-catalog" style="padding-top:72px">
   <section class="section">
     <div class="container container-wide">
+      <div class="catalog-mobile-tools">
+        <form class="catalog-mobile-search" method="get" action="catalogo.php">
+          <input type="hidden" name="lang" value="<?= e(idiomaAtual()) ?>">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <label class="sr-only" for="mobile-busca"><?= e(t('catalog.search')) ?></label>
+          <input type="search" id="mobile-busca" name="busca" value="<?= e($filtros['busca']) ?>" placeholder="<?= e(t('catalog.search_placeholder')) ?>">
+          <button type="submit" aria-label="<?= e(t('catalog.search')) ?>"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </form>
+        <div class="catalog-mobile-actions">
+          <a href="#catalog-map"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span><?= e(t('catalog.mobile_map')) ?></span></a>
+          <a href="https://wa.me/5581981547659" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span><?= e(t('catalog.mobile_service')) ?></span></a>
+          <button type="button" class="catalog-filters-toggle" aria-expanded="false" aria-controls="catalog-filters-panel" data-closed-label="<?= e(t('catalog.mobile_filters')) ?>" data-open-label="<?= e(t('catalog.close_filters')) ?>">
+            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+            <span data-filters-toggle-label><?= e(t('catalog.mobile_filters')) ?></span>
+            <i class="fa-solid fa-chevron-down catalog-filters-toggle-arrow" aria-hidden="true"></i>
+          </button>
+        </div>
+        <nav class="catalog-mobile-chips" aria-label="<?= e(t('catalog.quick_filters')) ?>">
+          <a href="<?= e(urlComIdioma('catalogo.php', ['quartos' => '1'])) ?>" class="<?= $filtros['quartos'] === '1' ? 'active' : '' ?>">1 <?= e(t('catalog.bedroom_singular')) ?></a>
+          <a href="<?= e(urlComIdioma('catalogo.php', ['quartos' => '2'])) ?>" class="<?= $filtros['quartos'] === '2' ? 'active' : '' ?>">2 <?= e(t('catalog.bedroom_plural')) ?></a>
+          <a href="<?= e(urlComIdioma('catalogo.php', ['quartos' => '3'])) ?>" class="<?= $filtros['quartos'] === '3' ? 'active' : '' ?>">3 <?= e(t('catalog.bedroom_plural')) ?></a>
+          <a href="<?= e(urlComIdioma('catalogo.php', ['faculdade_proxima' => 'UCP'])) ?>" class="<?= $filtros['faculdade_proxima'] === 'UCP' ? 'active' : '' ?>"><?= e(t('catalog.near_ucp')) ?></a>
+          <a href="<?= e(urlComIdioma('catalogo.php', ['status' => 'disponivel'])) ?>" class="<?= $filtros['status'] === 'disponivel' ? 'active' : '' ?>"><?= e(t('catalog.available_status')) ?></a>
+        </nav>
+      </div>
       <div class="catalog-hero-panel">
         <div class="catalog-hero-copy">
           <div class="section-tag"><?= e(t('catalog.tag')) ?></div>
@@ -94,11 +119,6 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
       </div>
 
       <div class="catalog-layout">
-        <button type="button" class="catalog-filters-toggle" aria-expanded="false" aria-controls="catalog-filters-panel" data-closed-label="<?= e(t('catalog.filter_title')) ?>" data-open-label="<?= e(t('catalog.close_filters')) ?>">
-          <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-          <span data-filters-toggle-label><?= e(t('catalog.filter_title')) ?></span>
-          <i class="fa-solid fa-chevron-down catalog-filters-toggle-arrow" aria-hidden="true"></i>
-        </button>
         <aside class="filters-panel" id="catalog-filters-panel">
           <div class="catalog-filter-heading"><i class="fa-solid fa-sliders"></i><div><h2><?= e(t('catalog.filter_title')) ?></h2><p><?= e(t('catalog.filter_text')) ?></p></div></div>
           <form method="get" action="catalogo.php"><input type="hidden" name="lang" value="<?= e(idiomaAtual()) ?>">
@@ -145,7 +165,7 @@ $imoveisMapa = array_map(static fn (array $imovel): array => [
     </div>
   </section>
 
-  <section class="map-section"><div class="container container-wide"><div class="section-tag"><?= e(t('catalog.location')) ?></div><h2 class="section-title" style="margin-bottom:24px"><?= e(t('catalog.map')) ?></h2><div id="map"></div></div></section>
+  <section class="map-section" id="catalog-map"><div class="container container-wide"><div class="section-tag"><?= e(t('catalog.location')) ?></div><h2 class="section-title" style="margin-bottom:24px"><?= e(t('catalog.map')) ?></h2><div id="map"></div></div></section>
 </main>
 
 <footer id="site-footer">

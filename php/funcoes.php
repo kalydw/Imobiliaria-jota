@@ -558,6 +558,8 @@ function renderizarCardImovel(array $imovel): string
     $banheiros = function_exists('t') ? t('property.baths_short') : 'Bans';
     $vagas = function_exists('t') ? t('property.parking_short') : 'Vag';
     $detalhes = function_exists('t') ? t('common.details') : 'Ver detalhes';
+    $descricao = trim((string) ($imovel['descricao_curta'] ?? ''));
+    $whatsapp = function_exists('t') ? t('common.whatsapp') : 'WhatsApp';
 
     return '<article class="prop-card">'
         . '<div class="prop-card-img">'
@@ -569,6 +571,7 @@ function renderizarCardImovel(array $imovel): string
         . '<div class="prop-card-title">' . $titulo . '</div>'
         . '<div class="prop-card-loc"><i class="fa-solid fa-location-dot"></i>' . $regiao . '</div>'
         . '<div class="prop-card-loc"><i class="fa-solid fa-graduation-cap"></i>' . $faculdade . '</div>'
+        . ($descricao !== '' ? '<p class="prop-card-description">' . e($descricao) . '</p>' : '')
         . '<div class="prop-card-specs">'
         . '<div class="prop-spec"><i class="fa-solid fa-bed"></i>' . (int) $imovel['quartos'] . ' ' . e($quartos) . '</div>'
         . '<div class="prop-spec"><i class="fa-solid fa-shower"></i>' . (int) $imovel['banheiros'] . ' ' . e($banheiros) . '</div>'
@@ -576,6 +579,6 @@ function renderizarCardImovel(array $imovel): string
         . '<div class="prop-spec"><i class="fa-solid fa-ruler-combined"></i>' . e(number_format((float) $imovel['area'], 0, ',', '.')) . 'm²</div>'
         . '</div><div class="prop-card-footer">'
         . '<a class="btn-details" href="' . e($urlDetalhe) . '">' . e($detalhes) . '</a>'
-        . '<a class="btn-wa-small" href="https://wa.me/5581981547659?text=' . $mensagemWhatsapp . '" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>'
+        . '<a class="btn-wa-small" href="https://wa.me/5581981547659?text=' . $mensagemWhatsapp . '" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i><span class="btn-wa-label">' . e($whatsapp) . '</span></a>'
         . '</div></div></article>';
 }

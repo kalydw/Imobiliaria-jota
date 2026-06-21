@@ -42,6 +42,8 @@ return [
     'catalog.direct' => 'Atendimento direto', 'catalog.start_help' => 'Não sabe por onde começar? Conte o que procura.',
     'catalog.filter_title' => 'Filtrar apartamentos', 'catalog.close_filters' => 'Fechar filtros', 'catalog.filter_text' => 'Combine os campos para encontrar opções mais próximas do que você precisa.',
     'catalog.search' => 'Buscar', 'catalog.search_placeholder' => 'Título, endereço ou região...', 'catalog.region' => 'Bairro / Região', 'catalog.all' => 'Todas',
+    'catalog.mobile_map' => 'Ver mapa', 'catalog.mobile_service' => 'Atendimento', 'catalog.mobile_filters' => 'Filtros', 'catalog.quick_filters' => 'Filtros rápidos',
+    'catalog.bedroom_singular' => 'quarto', 'catalog.bedroom_plural' => 'quartos', 'catalog.near_ucp' => 'Perto da UCP',
     'catalog.college' => 'Faculdade próxima', 'catalog.all_colleges' => 'Todas as faculdades', 'catalog.type' => 'Tipo', 'catalog.all_m' => 'Todos',
     'catalog.bedrooms' => 'Quartos', 'catalog.status' => 'Status', 'catalog.public_status' => 'Disponíveis e reservados', 'catalog.available_status' => 'Disponível', 'catalog.reserved_status' => 'Reservado',
     'catalog.quick_price' => 'Faixa rápida', 'catalog.any_price' => 'Qualquer preço', 'catalog.up_to' => 'Até USD 300', 'catalog.above' => 'Acima de USD 800',
