@@ -438,6 +438,43 @@ html[data-theme="dark"] #page-about .btn-outline:hover{border-color:var(--gold);
   .about-mission-copy{max-width:760px}
   .about-audience-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* ===== LINKS PAGE ===== */
+.links-page{min-height:100vh;background:var(--bg-main)}
+.links-page::before,.links-page::after{content:'';position:fixed;z-index:-1;width:420px;height:420px;border-radius:50%;filter:blur(10px);pointer-events:none}
+.links-page::before{top:-190px;left:-150px;background:rgba(201,150,58,.12)}
+.links-page::after{right:-190px;bottom:-220px;background:rgba(30,48,80,.12)}
+.links-shell{min-height:100vh;display:grid;place-items:center;padding:42px 20px}
+.links-card{width:min(100%,540px);padding:38px;border:1px solid var(--border-color);border-radius:24px;background:var(--surface);box-shadow:0 24px 70px rgba(10,22,40,.13);text-align:center}
+.links-brand{width:116px;height:116px;margin:0 auto 20px;overflow:hidden;border:1px solid rgba(201,150,58,.32);border-radius:26px;background:var(--surface-soft);box-shadow:var(--theme-shadow)}
+.links-brand-logo{width:100%;height:100%;object-fit:cover}
+.links-brand-logo-dark{display:none}
+html[data-theme="dark"] .links-brand-logo-light{display:none}
+html[data-theme="dark"] .links-brand-logo-dark{display:block}
+.links-eyebrow{margin-bottom:5px;color:var(--gold);font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase}
+.links-card h1{color:var(--text-main);font-family:var(--font-display);font-size:clamp(31px,7vw,40px);line-height:1.15}
+.links-subtitle{margin-top:5px;color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.5px}
+.links-intro{max-width:410px;margin:18px auto 26px;color:var(--text-secondary);font-size:14px;line-height:1.7}
+.links-actions{display:grid;gap:11px}
+.links-action{min-height:58px;display:grid;grid-template-columns:24px 1fr 18px;align-items:center;gap:12px;padding:12px 17px;border:1px solid var(--border-color);border-radius:13px;background:var(--surface-soft);color:var(--text-main);font-size:14px;font-weight:650;text-align:left;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease,background-color .25s ease}
+.links-action>i:first-child{color:var(--gold);font-size:18px;text-align:center}
+.links-action-arrow{color:var(--text-secondary);font-size:11px;text-align:center}
+.links-action:hover{border-color:rgba(201,150,58,.65);background:var(--surface);box-shadow:var(--theme-shadow);transform:translateY(-2px)}
+.links-action:focus-visible{outline:3px solid rgba(201,150,58,.3);outline-offset:2px}
+.links-action-whatsapp>i:first-child{color:#20B95B}
+.links-action-gold{border-color:var(--gold);background:var(--gold);color:#fff}
+.links-action-gold>i:first-child,.links-action-gold .links-action-arrow{color:#fff}
+.links-action-gold:hover{border-color:var(--gold-light);background:var(--gold-light);color:#fff}
+.links-footer{margin-top:28px;color:var(--text-secondary);font-size:11px;letter-spacing:.35px}
+.links-footer span{margin:0 4px;color:var(--gold)}
+html[data-theme="dark"] .links-card{box-shadow:0 24px 75px rgba(0,0,0,.34)}
+@media(max-width:520px){
+  .links-shell{padding:22px 14px}
+  .links-card{padding:28px 18px;border-radius:20px}
+  .links-brand{width:100px;height:100px;border-radius:23px}
+  .links-action{min-height:56px;padding:11px 14px}
+}
+@media(prefers-reduced-motion:reduce){.links-action{transition:none}.links-action:hover{transform:none}}
 @media(max-width:768px){
   .about-page-hero{padding:34px 0 58px}
   .about-page-hero-photo,.about-mission-photo{height:500px;border-radius:19px}
