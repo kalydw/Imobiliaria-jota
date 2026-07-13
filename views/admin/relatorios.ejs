@@ -1,0 +1,56 @@
+<%- include('_top', { aba: 'relatorios' }) %>
+<div class="admin-section-heading">
+  <div>
+    <h2 class="admin-page-title">Relatórios de contatos</h2>
+    <p class="admin-updated-at"><%= contatos.length %> contato(s) recebido(s)</p>
+  </div>
+</div>
+
+<%- include('_flash') %>
+
+<% if (erroContatos) { %>
+  <div class="admin-data-alert"><i class="fa-solid fa-circle-exclamation"></i> Não foi possível carregar os contatos.</div>
+<% } %>
+
+<div class="admin-table-wrap">
+  <% if (contatos.length) { %>
+    <div class="admin-table-scroll">
+      <table class="admin-table">
+        <thead><tr><th>ID</th><th>Contato</th><th>Assunto / interesse</th><th>Mensagem</th><th>Tipo</th><th>Reunião</th><th>Enviado em</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody>
+          <% contatos.forEach(function(ct){ %>
+            <tr>
+              <td>#<%= ct.id %></td>
+              <td><strong><%= ct.nome %></strong><br><%= ct.telefone || '-' %><br><%= ct.email || '-' %></td>
+              <td><%= ct.assunto || '-' %><br><small><%= ct.interesse || '-' %></small></td>
+              <td style="min-width:220px;white-space:normal"><%- nl2br(ct.mensagem) %></td>
+              <td><%= ct.tipo_contato || '-' %></td>
+              <td><%= ct.data_reuniao ? formatarDataPainel(ct.data_reuniao) : '-' %><br><%= ct.horario_reuniao || '' %></td>
+              <td><%= formatarDataHoraPainel(ct.criado_em) %></td>
+              <td>
+                <form action="/admin/contatos/status" method="post">
+                  <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                  <input type="hidden" name="id" value="<%= ct.id %>">
+                  <select name="status" aria-label="Status do contato #<%= ct.id %>">
+                    <% [['novo','Novo'],['em_atendimento','Em atendimento'],['concluido','Concluído']].forEach(function(s){ %><option value="<%= s[0] %>" <%= ct.status === s[0] ? 'selected' : '' %>><%= s[1] %></option><% }); %>
+                  </select>
+                  <button type="submit" class="btn btn-ghost">Atualizar</button>
+                </form>
+              </td>
+              <td>
+                <form action="/admin/contatos/excluir" method="post" onsubmit="return confirm('Excluir este contato? Esta ação não pode ser desfeita.')">
+                  <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                  <input type="hidden" name="id" value="<%= ct.id %>">
+                  <button type="submit" class="btn btn-ghost admin-delete-button" aria-label="Excluir"><i class="fa-solid fa-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="admin-empty-state">Nenhum contato recebido ainda.</p>
+  <% } %>
+</div>
+<%- include('_bottom') %>

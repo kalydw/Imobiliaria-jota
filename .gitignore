@@ -1,12 +1,15 @@
-php/config.php
+node_modules/
+data/
+*.db
+*.db-shm
+*.db-wal
+
 uploads/imoveis/*
+uploads/site/*
 uploads/corretores/*
 !uploads/imoveis/.gitkeep
+!uploads/site/.gitkeep
 !uploads/corretores/.gitkeep
-.php-server.err.log
-.php-server.out.log
-.runtime-sessions/
 
 .env
 .DS_Store
-node_modules/

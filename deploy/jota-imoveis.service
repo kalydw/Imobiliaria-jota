@@ -1,0 +1,35 @@
+[Unit]
+Description=Jota Imoveis (Node.js / Express + SQLite)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/jota-imoveis
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=2
+
+# HTTP numa porta alta; o Nginx Proxy Manager faz a borda (domínio/HTTPS).
+Environment=NODE_ENV=production
+Environment=HOST=0.0.0.0
+Environment=PORT=8787
+# TROQUE por um segredo aleatório (ex.: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))").
+Environment=SESSION_SECRET=troque-este-segredo
+# Domínio público exposto pelo NPM (usado em canonical/og e nos links absolutos).
+Environment=BASE_URL=http://seu-dominio.com
+
+# Endurecimento básico.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ProtectControlGroups=true
+ProtectKernelTunables=true
+# A app escreve no banco SQLite (data/) e nos uploads.
+ReadWritePaths=/var/www/jota-imoveis/data /var/www/jota-imoveis/uploads
+
+[Install]
+WantedBy=multi-user.target

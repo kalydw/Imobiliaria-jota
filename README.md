@@ -1,72 +1,82 @@
-# Jota Imóveis
+# Jota Imóveis (Node.js)
 
-Sistema de aluguel de apartamentos em Ciudad del Este, preparado para PHP 8+ e MySQL/MariaDB.
+Site e painel administrativo da Jota Imóveis — aluguel de apartamentos em Ciudad del Este.
+Reescrito em **Node.js (Express + EJS + SQLite)**. O visual (HTML/CSS) é o mesmo do site original.
+
+## Stack
+- **Express** — rotas e servidor HTTP
+- **EJS** — templates renderizados no servidor
+- **better-sqlite3** — banco SQLite (arquivo único, criado e populado no primeiro start)
+- **express-session** (+ store SQLite) — sessão do admin
+- **bcryptjs** — hash de senha
+- **multer** — upload de imagens
 
 ## Requisitos
+- Node.js 18+ (testado em 20 e 24)
+- Em Linux, build tools para o better-sqlite3 (`g++ make python3`) — só se não houver binário pré-compilado.
 
-- PHP 8 ou superior com extensão PDO MySQL
-- MySQL 5.7+/MariaDB 10.4+
-- Apache ou Nginx
-- XAMPP para desenvolvimento local, se desejado
+## Rodar localmente
+```bash
+npm install
+npm start          # http://localhost:8787
+# desenvolvimento (reinicia ao salvar):
+npm run dev
+```
+O banco é criado automaticamente em `data/jota.db` e populado com dados iniciais
+(imóveis, clientes, contatos, configurações) na primeira execução.
 
-## Configuração local com XAMPP
-
-1. Coloque o projeto dentro da pasta `htdocs` do XAMPP.
-2. Copie `php/config.example.php` para `php/config.php`.
-3. Ajuste em `php/config.php`:
-   - `DB_HOST`
-   - `DB_NAME`
-   - `DB_USER`
-   - `DB_PASS`
-   - `DB_CHARSET`
-   - `BASE_URL`
-4. Inicie Apache e MySQL no painel do XAMPP.
-5. Abra o phpMyAdmin e importe `database/banco.sql`.
-6. Acesse o projeto pela URL configurada em `BASE_URL`.
-
-O arquivo `database/banco.sql` cria automaticamente o banco `jota_imoveis`, suas tabelas e os dados iniciais.
-
-## Login temporário
-
-- Acesse `login.php` pelo navegador (por exemplo, `http://localhost/Imoveis%20jota/login.php`).
+### Login do painel
+- URL: `/login`
 - Usuário: `admin`
-- Senha: `Trocar@123`
+- Senha: `Trocar@123`  ← **troque após publicar** (veja `SEED_ADMIN_PASSWORD`).
 
-A senha está armazenada no banco apenas como hash bcrypt compatível com `password_verify()`.
-O arquivo `admin.php` é protegido por sessão e redireciona visitantes não autenticados para a tela de login.
+## Variáveis de ambiente
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `PORT` | `8787` | Porta HTTP |
+| `HOST` | `0.0.0.0` | Interface de escuta |
+| `BASE_URL` | (deriva do request) | URL pública (canonical/og e links absolutos) |
+| `SESSION_SECRET` | inseguro | **Defina** um segredo aleatório em produção |
+| `DB_PATH` | `data/jota.db` | Caminho do SQLite |
+| `SEED_ADMIN_PASSWORD` | `Trocar@123` | Senha do admin no 1º seed |
+| `NODE_ENV` | `production` | Ambiente |
 
-**Troque a senha temporária antes de publicar ou entregar o sistema ao cliente.**
+## Estrutura
+```
+server.js              entrypoint
+src/
+  app.js               configuração do Express
+  config.js            configurações/env
+  db.js                SQLite: schema + seed (migrados do antigo banco.sql)
+  repo.js              consultas (público e admin)
+  helpers.js           formatação, slugs, vídeos, datas
+  i18n.js              dicionários pt/es
+  middleware.js        locale, locals (helpers das views), CSRF, flash, auth
+  upload.js            uploads (multer) e remoção de imagens
+  routes/
+    public.js          home, catálogo, imóvel, regiões, sobre, links, contato, link curto
+    auth.js            login/logout
+    admin.js           dashboard + CRUD (imóveis, clientes, contatos, configurações)
+views/                 templates EJS (partials + páginas + admin/)
+locales/               pt.json, es.json
+assets/                CSS/JS/imagens (reaproveitados do site original)
+uploads/               imagens enviadas (imóveis e hero da home)
+data/                  banco SQLite (gerado; ignorado no git)
+deploy/                systemd + script de setup para Ubuntu/VPS
+```
 
-## Gestão de imóveis
+## Deploy (Ubuntu 24 + Nginx Proxy Manager)
+A app roda em HTTP na porta `8787`; o NPM faz domínio/HTTPS na frente.
+```bash
+sudo bash deploy/setup-ubuntu.sh
+```
+Depois siga os passos impressos (definir `SESSION_SECRET`/`BASE_URL`, subir o serviço,
+criar o Proxy Host no NPM, liberar firewall, trocar a senha admin).
 
-Após entrar no painel, acesse **Imóveis** no menu lateral:
+Arquitetura: **Internet → Nginx Proxy Manager (HTTPS) → Node :8787 → SQLite**.
 
-- Use **Cadastrar imóvel** para preencher os dados e enviar a imagem principal e fotos adicionais.
-- Use o ícone de lápis na listagem para editar. Se nenhuma nova imagem principal for enviada, a imagem atual será mantida.
-- Use o ícone de lixeira para excluir. A confirmação remove o imóvel, suas fotos adicionais no banco e os arquivos locais existentes.
-- Na edição, cada foto adicional pode ser excluída individualmente.
-
-Os uploads aceitam JPG, PNG e WEBP com até 5 MB por arquivo e são gravados em `uploads/imoveis/`. Na hospedagem, essa pasta precisa ter permissão de escrita para o usuário do servidor web.
-
-
-## Estrutura de pastas
-
-- index.php, login.php e admin.php: entradas principais do sistema.
-- php/: conexão, autenticação, CSRF, traduções e funções auxiliares.
-- assets/css/style.css: estilos do site público, login e painel.
-- assets/js/script.js: interações do site e do painel.
-- assets/images/: imagens estáticas do projeto.
-- assets/icons/: ícones e favicon locais.
-- database/banco.sql: estrutura e dados iniciais do MySQL/MariaDB.
-- uploads/imoveis/: imagens enviadas pelo CRUD de imóveis.
-- uploads/site/: imagem configurável da página inicial.
-- lang/: dicionários de português e espanhol.
-
-O arquivo php/config.php contém credenciais locais e não deve ser enviado ao GitHub. Use php/config.example.php como modelo.
-## Produção
-
-Na Oracle Cloud, crie `php/config.php` com as credenciais reais e ajuste `BASE_URL` para o domínio HTTPS. Nunca versione esse arquivo.
-
-## Estado atual
-
-O banco, a conexão PDO e o login administrativo por sessão estão preparados. O Dashboard e a área administrativa de Imóveis já usam o banco, incluindo filtros, cadastro, edição, exclusão e uploads. As demais abas administrativas e o catálogo público ainda usam dados locais/`localStorage`; a migração dessas áreas será feita nas próximas etapas.
+## Observações
+- Os arquivos `.php` da versão antiga continuam no repositório, mas **não são usados**
+  pela aplicação Node (podem ser removidos com segurança).
+- CSRF protege todos os formulários (inclusive o de contato público), as senhas usam
+  bcrypt e os uploads validam extensão/MIME e tamanho (até 5 MB).

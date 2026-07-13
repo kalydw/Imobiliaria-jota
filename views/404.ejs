@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="<%= htmlLang %>">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, follow">
+<title>404 | Jota Imóveis</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="/assets/icons/favicon.png">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-page="catalog">
+<%- include('partials/header', { activeNav: '' }) %>
+<main style="padding-top:96px">
+  <section class="section"><div class="container"><div class="catalog-empty">
+    <i class="fa-solid fa-house-circle-xmark"></i>
+    <h1 class="section-title">404 — <%= idiomaAtual === 'es' ? 'Página no encontrada' : 'Página não encontrada' %></h1>
+    <p><%= idiomaAtual === 'es' ? 'La página que busca no existe.' : 'A página que você procura não existe.' %></p>
+    <a href="/" class="btn btn-primary"><%= t('nav.home') %></a>
+  </div></div></section>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel | Jota Imóveis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="icon" type="image/png" href="/assets/icons/favicon.png">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-page="admin">
+<div id="admin-view" style="display:flex">
+  <div class="admin-header">
+    <div class="admin-brand">
+      <span class="brand-logo-mark" aria-hidden="true"><img src="/assets/images/logo-dark.png" alt=""></span>
+      <div class="admin-brand-copy">
+        <div class="logo-text">Jota <span>Imóveis</span></div>
+        <small>Painel administrativo</small>
+      </div>
+    </div>
+    <div class="admin-user-actions">
+      <span class="admin-user-name">
+        <span class="admin-user-avatar"><i class="fa-solid fa-user-shield"></i></span>
+        <span class="admin-user-copy"><small>Usuário logado</small><strong><%= usuario.nome %></strong></span>
+      </span>
+      <a class="admin-header-action admin-back-link" href="/"><i class="fa-solid fa-arrow-left"></i> <span>Voltar ao site</span></a>
+      <a class="admin-header-action admin-logout-link" href="/logout"><i class="fa-solid fa-right-from-bracket"></i> <span>Sair</span></a>
+    </div>
+  </div>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-nav-label">Navegação</div>
+      <nav class="admin-nav">
+        <a href="/admin" class="<%= aba === 'dashboard' ? 'active' : '' %>"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="/admin/imoveis" class="<%= aba === 'imoveis' ? 'active' : '' %>"><i class="fa-solid fa-building"></i> Imóveis</a>
+        <a href="/admin/clientes" class="<%= aba === 'clientes' ? 'active' : '' %>"><i class="fa-solid fa-user-tie"></i> Clientes</a>
+        <a href="/admin/relatorios" class="<%= aba === 'relatorios' ? 'active' : '' %>"><i class="fa-solid fa-chart-bar"></i> Relatórios</a>
+        <a href="/admin/configuracoes" class="<%= aba === 'configuracoes' ? 'active' : '' %>"><i class="fa-solid fa-gear"></i> Configurações</a>
+      </nav>
+    </aside>
+    <div class="admin-content" id="admin-content">

@@ -1,0 +1,24 @@
+{
+  "name": "jota-imoveis",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Jota Imoveis — site e painel administrativo em Node.js (Express + EJS + SQLite).",
+  "type": "commonjs",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.3.0",
+    "better-sqlite3-session-store": "^0.1.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.0",
+    "express-session": "^1.18.1",
+    "multer": "^2.0.1"
+  }
+}

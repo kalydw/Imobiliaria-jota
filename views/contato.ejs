@@ -1,0 +1,62 @@
+<%- include('partials/head', { title: t('contact.title'), description: t('contact.description'), canonical: urlSeoPublica('contato'), ogImage: ogImage, robots: 'index, follow', hreflangRoute: 'contato', leaflet: true }) %>
+<body data-page="contact">
+<%- include('partials/header', { activeNav: 'contact' }) %>
+<div id="page-contact" style="padding-top:72px">
+  <section class="section contact-section">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:48px">
+        <div class="section-tag"><%= t('contact.tag') %></div>
+        <h2 class="section-title" style="margin:0 auto"><%= t('contact.hero') %></h2>
+        <p class="section-sub" style="margin:12px auto 0"><%= t('contact.hero_text') %></p>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-info">
+          <h3><%= t('contact.info') %></h3>
+          <div class="contact-items">
+            <div class="contact-item"><div class="contact-icon"><i class="fa-solid fa-phone"></i></div><div><div class="contact-item-label"><%= t('contact.phone') %></div><div class="contact-item-value">81 981547659</div></div></div>
+            <div class="contact-item"><div class="contact-icon"><i class="fa-brands fa-whatsapp"></i></div><div><div class="contact-item-label">WhatsApp</div><div class="contact-item-value">81 981547659</div></div></div>
+            <div class="contact-item"><div class="contact-icon"><i class="fa-solid fa-envelope"></i></div><div><div class="contact-item-label">E-mail</div><div class="contact-item-value">contato@jotaimoveis.com.py</div></div></div>
+            <div class="contact-item"><div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div><div><div class="contact-item-label"><%= t('contact.address') %></div><div class="contact-item-value">Ciudad del Este, Paraguai</div></div></div>
+            <div class="contact-item"><div class="contact-icon"><i class="fa-solid fa-clock"></i></div><div><div class="contact-item-label"><%= t('contact.hours') %></div><div class="contact-item-value">Seg–Sex: 08:00–18:00 | Sáb: 09:00–13:00</div></div></div>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px">
+            <a href="https://wa.me/<%= WHATSAPP %>" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            <a href="tel:+<%= WHATSAPP %>" class="btn btn-outline"><i class="fa-solid fa-phone"></i> <%= idiomaAtual === 'es' ? 'Llamar ahora' : 'Ligar agora' %></a>
+          </div>
+          <div style="display:flex;gap:10px">
+            <a href="<%= INSTAGRAM %>" target="_blank" rel="noopener noreferrer" class="footer-social" style="display:flex;width:38px;height:38px;background:var(--navy);border-radius:8px;align-items:center;justify-content:center;color:var(--white);font-size:16px;transition:var(--transition)" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://wa.me/<%= WHATSAPP %>" target="_blank" rel="noopener noreferrer" class="footer-social" style="display:flex;width:38px;height:38px;background:#25D366;border-radius:8px;align-items:center;justify-content:center;color:var(--white);font-size:16px;transition:var(--transition)" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+          </div>
+          <div id="contact-map" style="margin-top:28px;height:220px;border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--gray-200)"></div>
+        </div>
+        <form class="contact-form" action="<%= urlComIdioma('/contato') %>" method="post">
+          <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+          <h3><%= t('contact.form_title') %></h3>
+          <% if (typeof statusEnvio !== 'undefined' && statusEnvio === 'sucesso') { %>
+            <div class="admin-flash admin-flash-sucesso" role="status"><%= t('contact.success') %></div>
+          <% } else if (typeof statusEnvio !== 'undefined' && statusEnvio === 'erro') { %>
+            <div class="admin-flash admin-flash-erro" role="alert"><%= t('contact.error') %></div>
+          <% } %>
+          <div class="form-row">
+            <div class="form-group"><label for="c-name"><%= t('contact.name') %></label><input type="text" id="c-name" name="nome" maxlength="150" placeholder="<%= t('contact.name') %>" required></div>
+            <div class="form-group"><label for="c-phone">Telefone / WhatsApp</label><input type="tel" id="c-phone" name="telefone" maxlength="50" placeholder="+595..." required></div>
+          </div>
+          <div class="form-group"><label for="c-email">E-mail</label><input type="email" id="c-email" name="email" maxlength="160" placeholder="seu@email.com" required></div>
+          <div class="form-group">
+            <label for="c-interest"><%= t('contact.interest') %></label>
+            <select id="c-interest" name="interesse" required>
+              <option><%= idiomaAtual === 'es' ? 'Quiero alquilar un apartamento' : 'Quero alugar um apartamento' %></option>
+              <option><%= idiomaAtual === 'es' ? 'Busco apartamento cerca de la universidad' : 'Procuro apartamento perto da faculdade' %></option>
+              <option><%= idiomaAtual === 'es' ? 'Busco apartamento cerca del hospital' : 'Procuro apartamento perto de hospital' %></option>
+              <option><%= idiomaAtual === 'es' ? 'Quiero opciones por zona y presupuesto' : 'Quero opções por região e orçamento' %></option>
+              <option><%= idiomaAtual === 'es' ? 'Otros' : 'Outros' %></option>
+            </select>
+          </div>
+          <div class="form-group"><label for="c-msg"><%= t('contact.message') %></label><textarea id="c-msg" name="mensagem" maxlength="5000" placeholder="<%= idiomaAtual === 'es' ? 'Informe su universidad, zona, rutina y presupuesto...' : 'Informe sua faculdade, região desejada, rotina e orçamento...' %>" required></textarea></div>
+          <button type="submit" class="btn-form-submit"><i class="fa-solid fa-paper-plane"></i> <%= t('contact.send') %></button>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+<%- include('partials/footer', { leaflet: true }) %>

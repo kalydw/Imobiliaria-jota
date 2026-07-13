@@ -1,0 +1,6 @@
+<% if (flash) { %>
+  <div class="admin-flash admin-flash-<%= flash.tipo %>" role="alert">
+    <i class="fa-solid <%= flash.tipo === 'sucesso' ? 'fa-circle-check' : 'fa-circle-exclamation' %>"></i>
+    <%= flash.mensagem %>
+  </div>
+<% } %>

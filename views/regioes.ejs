@@ -1,0 +1,85 @@
+<%- include('partials/head', { title: t('regions.title'), description: t('regions.description'), canonical: urlSeoPublica('regioes'), ogImage: ogImage, robots: 'index, follow', hreflangRoute: 'regioes', leaflet: true }) %>
+<body data-page="regions">
+<%- include('partials/header', { activeNav: 'regions' }) %>
+<main id="page-regions" style="padding-top:72px">
+<section class="section">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:40px">
+      <div class="section-tag"><%= t('regions.tag') %></div>
+      <h2 class="section-title" style="margin:0 auto"><%= t('regions.hero') %></h2>
+      <p class="section-sub" style="margin:12px auto 0"><%= t('regions.hero_text') %></p>
+    </div>
+    <h3 class="quick-group-title"><%= t('regions.by_college') %></h3>
+    <div class="faculty-grid">
+      <div class="value-item faculty-card">
+        <div class="value-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+        <div>
+          <div class="value-title">UCP</div>
+          <div class="value-desc"><%= idiomaAtual === 'es' ? 'Buena opción para vivir cerca de la UCP, Plaza City y el hospital.' : 'Boa escolha para quem quer ficar perto da UCP, Plaza City e hospital.' %></div>
+          <a class="btn btn-outline" href="<%= urlComIdioma('/catalogo', { faculdade_proxima: 'UCP' }) %>"><%= t('regions.view_college') %></a>
+        </div>
+      </div>
+      <div class="value-item faculty-card">
+        <div class="value-icon"><i class="fa-solid fa-building-columns"></i></div>
+        <div>
+          <div class="value-title">Universidad del Este</div>
+          <div class="value-desc"><%= idiomaAtual === 'es' ? 'Opciones prácticas para estudiantes de la Universidad del Este.' : 'Opções em pontos práticos para quem estuda na Universidad del Este.' %></div>
+          <a class="btn btn-outline" href="<%= urlComIdioma('/catalogo', { faculdade_proxima: 'Universidad del Este' }) %>"><%= t('regions.view_college') %></a>
+        </div>
+      </div>
+      <div class="value-item faculty-card">
+        <div class="value-icon"><i class="fa-solid fa-book-open-reader"></i></div>
+        <div>
+          <div class="value-title">UNINTER</div>
+          <div class="value-desc"><%= idiomaAtual === 'es' ? 'Alternativas con fácil acceso para estudiantes de UNINTER.' : 'Alternativas com acesso facilitado para estudantes da UNINTER.' %></div>
+          <a class="btn btn-outline" href="<%= urlComIdioma('/catalogo', { faculdade_proxima: 'UNINTER' }) %>"><%= t('regions.view_college') %></a>
+        </div>
+      </div>
+      <div class="value-item faculty-card">
+        <div class="value-icon"><i class="fa-solid fa-location-dot"></i></div>
+        <div>
+          <div class="value-title"><%= idiomaAtual === 'es' ? 'Otras universidades' : 'Outras faculdades' %></div>
+          <div class="value-desc"><%= idiomaAtual === 'es' ? 'Informe su universidad, rutina y presupuesto para recibir recomendaciones por WhatsApp.' : 'Informe sua faculdade, rotina e orçamento para receber indicações pelo WhatsApp.' %></div>
+          <a class="btn btn-outline" href="https://wa.me/<%= WHATSAPP %>" target="_blank"><%= t('regions.ask_whatsapp') %></a>
+        </div>
+      </div>
+    </div>
+    <h3 class="quick-group-title"><%= t('regions.by_region') %></h3>
+    <div class="faculty-grid">
+      <div class="value-item faculty-card">
+        <div class="value-icon"><i class="fa-solid fa-water"></i></div>
+        <div>
+          <div class="value-title">Região do Lago</div>
+          <div class="value-desc"><%= idiomaAtual === 'es' ? 'Zona buscada por estudiantes por su ubicación y acceso cotidiano.' : 'Área procurada por estudantes pela localização e acesso à rotina do dia a dia.' %></div>
+          <a class="btn btn-outline" href="<%= urlComIdioma('/catalogo', { regiao: 'Regiao do Lago' }) %>"><%= t('regions.view_region') %></a>
+        </div>
+      </div>
+      <div class="value-item faculty-card">
+        <div class="value-icon"><i class="fa-solid fa-hospital"></i></div>
+        <div>
+          <div class="value-title">Plaza City / UCP</div>
+          <div class="value-desc"><%= idiomaAtual === 'es' ? 'Zona estratégica para la UCP, el hospital y servicios cercanos.' : 'Área estratégica para UCP, hospital e serviços próximos.' %></div>
+          <a class="btn btn-outline" href="<%= urlComIdioma('/catalogo', { regiao: 'Plaza City / UCP' }) %>"><%= t('regions.view_region') %></a>
+        </div>
+      </div>
+      <div class="value-item faculty-card">
+        <div class="value-icon"><i class="fa-solid fa-road"></i></div>
+        <div>
+          <div class="value-title">Avenida São José</div>
+          <div class="value-desc"><%= idiomaAtual === 'es' ? 'Una avenida importante para quienes buscan ubicación y fácil acceso.' : 'Uma avenida importante para quem busca localização e facilidade de acesso.' %></div>
+          <a class="btn btn-outline" href="<%= urlComIdioma('/catalogo', { regiao: 'Avenida Sao Jose' }) %>"><%= t('regions.view_region') %></a>
+        </div>
+      </div>
+      <div class="value-item faculty-card">
+        <div class="value-icon"><i class="fa-solid fa-city"></i></div>
+        <div>
+          <div class="value-title">Centro / regiões próximas</div>
+          <div class="value-desc"><%= idiomaAtual === 'es' ? 'Buena opción para quienes priorizan comercios, transporte y movilidad.' : 'Boa opção para quem prioriza comércio, transporte e deslocamento rápido.' %></div>
+          <a class="btn btn-outline" href="<%= urlComIdioma('/catalogo', { regiao: 'Centro' }) %>"><%= t('regions.view_region') %></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<%- include('partials/footer', { leaflet: true }) %>

@@ -1,0 +1,87 @@
+<%- include('_top', { aba: 'clientes' }) %>
+<% const v = (campo, padrao) => (cliente && cliente[campo] != null) ? cliente[campo] : (padrao !== undefined ? padrao : ''); %>
+<div class="admin-section-heading">
+  <div>
+    <h2 class="admin-page-title">Gerenciar clientes</h2>
+    <p class="admin-updated-at"><%= clientes.length %> cliente(s) cadastrado(s)</p>
+  </div>
+  <a href="/admin/clientes?acao=novo" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Cadastrar cliente</a>
+</div>
+
+<%- include('_flash') %>
+
+<% if (erroClientes) { %>
+  <div class="admin-data-alert"><i class="fa-solid fa-circle-exclamation"></i> Não foi possível carregar os clientes.</div>
+<% } %>
+
+<% if (acao === 'novo' || acao === 'editar') { %>
+  <form action="/admin/clientes/salvar" method="post" class="contact-form admin-property-form">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <% if (cliente) { %><input type="hidden" name="id" value="<%= cliente.id %>"><% } %>
+
+    <div class="admin-form-heading">
+      <div>
+        <h3><%= cliente ? 'Editar cliente #' + cliente.id : 'Cadastrar cliente' %></h3>
+        <p>Preencha os dados de contato e acompanhamento.</p>
+      </div>
+      <a href="/admin/clientes" class="btn btn-ghost"><i class="fa-solid fa-xmark"></i> Fechar</a>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group"><label for="cliente-nome">Nome *</label><input id="cliente-nome" name="nome" maxlength="150" value="<%= v('nome') %>" required></div>
+      <div class="form-group"><label for="cliente-telefone">Telefone *</label><input id="cliente-telefone" name="telefone" maxlength="50" value="<%= v('telefone') %>" required></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label for="cliente-email">E-mail</label><input id="cliente-email" name="email" type="email" maxlength="160" value="<%= v('email') %>"></div>
+      <div class="form-group"><label for="cliente-documento">Documento</label><input id="cliente-documento" name="documento" maxlength="80" value="<%= v('documento') %>"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label for="cliente-interesse">Interesse</label><input id="cliente-interesse" name="interesse" maxlength="160" value="<%= v('interesse') %>"></div>
+      <div class="form-group"><label for="cliente-status">Status *</label><select id="cliente-status" name="status" required>
+        <% [['novo','Novo'],['em_atendimento','Em atendimento'],['ativo','Ativo'],['inativo','Inativo']].forEach(function(s){ %><option value="<%= s[0] %>" <%= v('status','novo') === s[0] ? 'selected' : '' %>><%= s[1] %></option><% }); %>
+      </select></div>
+    </div>
+    <div class="form-group"><label for="cliente-observacoes">Observações</label><textarea id="cliente-observacoes" name="observacoes" maxlength="5000"><%= v('observacoes') %></textarea></div>
+
+    <div class="admin-form-actions">
+      <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> <%= cliente ? 'Atualizar cliente' : 'Cadastrar cliente' %></button>
+      <a href="/admin/clientes" class="btn btn-outline">Cancelar</a>
+    </div>
+  </form>
+<% } %>
+
+<div class="admin-table-wrap">
+  <% if (clientes.length) { %>
+    <div class="admin-table-scroll">
+      <table class="admin-table">
+        <thead><tr><th>ID</th><th>Nome</th><th>Contato</th><th>Documento</th><th>Interesse</th><th>Status</th><th>Observações</th><th>Cadastro</th><th>Atualização</th><th>Ações</th></tr></thead>
+        <tbody>
+          <% clientes.forEach(function(c){ %>
+            <tr>
+              <td>#<%= c.id %></td>
+              <td class="admin-cell-title"><%= c.nome %></td>
+              <td><%= c.telefone %><br><%= c.email || '-' %></td>
+              <td><%= c.documento || '-' %></td>
+              <td><%= c.interesse || '-' %></td>
+              <td><span class="status-badge <%= classeStatusAdmin(c.status) %>"><%= rotuloStatusAdmin(c.status) %></span></td>
+              <td style="min-width:180px;white-space:normal"><%- nl2br(c.observacoes || '-') %></td>
+              <td><%= formatarDataHoraPainel(c.criado_em) %></td>
+              <td><%= formatarDataHoraPainel(c.atualizado_em) %></td>
+              <td><div class="admin-row-actions">
+                <a href="/admin/clientes?acao=editar&id=<%= c.id %>" class="btn btn-ghost" aria-label="Editar"><i class="fa-solid fa-pen"></i></a>
+                <form action="/admin/clientes/excluir" method="post" onsubmit="return confirm('Excluir este cliente? Esta ação não pode ser desfeita.')">
+                  <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                  <input type="hidden" name="id" value="<%= c.id %>">
+                  <button type="submit" class="btn btn-ghost admin-delete-button" aria-label="Excluir"><i class="fa-solid fa-trash"></i></button>
+                </form>
+              </div></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="admin-empty-state">Nenhum cliente cadastrado ainda.</p>
+  <% } %>
+</div>
+<%- include('_bottom') %>

@@ -1,0 +1,64 @@
+<footer id="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="<%= urlComIdioma('/') %>">
+          <span class="brand-logo-mark" aria-hidden="true"><img src="/assets/images/logo-dark.png" alt=""></span>
+          <div class="logo-text">Jota <span>Imóveis</span></div>
+        </a>
+        <p><%= idiomaAtual === 'es' ? 'Alquiler de apartamentos en Ciudad del Este para estudiantes y quienes desean vivir cerca de universidades, hospitales y zonas estratégicas.' : 'Aluguel de apartamentos em Ciudad del Este para estudantes e quem busca morar perto de faculdades, hospitais e regiões estratégicas.' %></p>
+        <div class="footer-social">
+          <a href="<%= INSTAGRAM %>" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="https://wa.me/<%= WHATSAPP %>" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4><%= t('common.navigation') %></h4>
+        <div class="footer-links">
+          <a href="<%= urlComIdioma('/') %>"><%= t('nav.home') %></a>
+          <a href="<%= urlComIdioma('/catalogo') %>">Catálogo de Apartamentos</a>
+          <a href="<%= urlComIdioma('/catalogo') %>"><%= t('nav.properties') %></a>
+          <a href="<%= urlComIdioma('/regioes') %>"><%= t('nav.regions') %></a>
+          <a href="<%= urlComIdioma('/sobre') %>"><%= t('nav.about') %></a>
+          <a href="<%= urlComIdioma('/contato') %>"><%= t('nav.contact') %></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4><%= idiomaAtual === 'es' ? 'Zonas y perfiles' : 'Regiões e Perfil' %></h4>
+        <div class="footer-links">
+          <a href="<%= urlComIdioma('/catalogo') %>">Apartamentos para estudantes</a>
+          <a href="<%= urlComIdioma('/catalogo', { faculdade_proxima: 'UCP' }) %>">Próximos à UCP</a>
+          <a href="<%= urlComIdioma('/regioes') %>">Região do Lago</a>
+          <a href="<%= urlComIdioma('/regioes') %>">Plaza City / UCP</a>
+          <a href="<%= urlComIdioma('/regioes') %>">Avenida São José</a>
+          <a href="<%= urlComIdioma('/catalogo') %>">Próximos à UNINTER</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4><%= t('nav.contact') %></h4>
+        <div class="footer-contact-item"><i class="fa-solid fa-phone"></i><span>81 981547659</span></div>
+        <div class="footer-contact-item"><i class="fa-brands fa-whatsapp"></i><span>81 981547659</span></div>
+        <div class="footer-contact-item"><i class="fa-solid fa-envelope"></i><span>contato@jotaimoveis.com.py</span></div>
+        <div class="footer-contact-item"><i class="fa-solid fa-location-dot"></i><span>Ciudad del Este<br>Paraguai</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="border-top:1px solid rgba(255,255,255,0.08);margin-top:0">
+    <div class="container">
+      <div class="footer-bottom" style="padding:20px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <p style="font-size:13px;color:rgba(255,255,255,0.3)"><%= t('common.rights') %></p>
+        <div style="display:flex;gap:16px">
+          <a href="<%= adminLogado ? '/admin' : '/login' %>" class="footer-owner-access"><%= adminLogado ? t('common.panel') : t('common.owner') %></a>
+          <a href="#" style="color:rgba(255,255,255,0.4);font-size:13px"><%= idiomaAtual === 'es' ? 'Política de Privacidad' : 'Política de Privacidade' %></a>
+          <a href="#" style="color:rgba(255,255,255,0.4);font-size:13px"><%= idiomaAtual === 'es' ? 'Términos de Uso' : 'Termos de Uso' %></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+<div class="developer-credit-bar"><span class="developer-credit">Desenvolvido por <a href="https://kalyd-dev.vercel.app/" target="_blank" rel="noopener noreferrer">Kalyd.dev</a></span></div>
+<% if (typeof preScript !== 'undefined') { %><%- preScript %><% } %>
+<% if (typeof leaflet !== 'undefined' && leaflet) { %><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><% } %>
+<script src="/assets/js/script.js"></script>
+</body>
+</html>

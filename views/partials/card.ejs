@@ -1,0 +1,33 @@
+<%
+const id = imovel.id;
+const imagem = imovel.imagem_principal ? assetSrc(imovel.imagem_principal) : imagemCardPadrao;
+const finalidade = String(imovel.finalidade || '').toLowerCase() === 'venda' ? t('property.sale') : t('property.rent');
+const classeStatus = imovel.status === 'reservado' ? 'badge-gold' : 'badge-green';
+const msg = encodeURIComponent((idiomaAtual === 'es' ? 'Hola, me interesa el inmueble: ' : 'Olá, tenho interesse no imóvel: ') + imovel.titulo);
+const urlDetalhe = urlComIdioma('/imovel/' + id);
+const descricao = String(imovel.descricao_curta || '').trim();
+%>
+<article class="prop-card">
+  <div class="prop-card-img">
+    <img src="<%= imagem %>" alt="<%= imovel.titulo %>" loading="lazy" onerror="this.src='<%= imagemCardPadrao %>'">
+    <div class="prop-card-badges"><span class="badge badge-navy"><%= imovel.tipo %></span><span class="badge <%= classeStatus %>"><%= rotuloStatusImovel(imovel.status) %></span></div>
+    <button class="prop-card-wish" type="button" onclick="toggleWish(this)" aria-label="<%= t('property.favorite') %>"><i class="fa-regular fa-heart"></i></button>
+  </div>
+  <div class="prop-card-body">
+    <div class="prop-card-price"><%= formatarPreco(imovel.preco, imovel.moeda) %><span> / <%= finalidade %></span></div>
+    <div class="prop-card-title"><%= imovel.titulo %></div>
+    <div class="prop-card-loc"><i class="fa-solid fa-location-dot"></i><%= imovel.regiao %></div>
+    <div class="prop-card-loc"><i class="fa-solid fa-graduation-cap"></i><%= imovel.faculdade_proxima %></div>
+    <% if (descricao !== '') { %><p class="prop-card-description"><%= descricao %></p><% } %>
+    <div class="prop-card-specs">
+      <div class="prop-spec"><i class="fa-solid fa-bed"></i><%= imovel.quartos %> <%= t('property.beds_short') %></div>
+      <div class="prop-spec"><i class="fa-solid fa-shower"></i><%= imovel.banheiros %> <%= t('property.baths_short') %></div>
+      <div class="prop-spec"><i class="fa-solid fa-car"></i><%= imovel.vagas %> <%= t('property.parking_short') %></div>
+      <div class="prop-spec"><i class="fa-solid fa-ruler-combined"></i><%= numberFormat(imovel.area, 0) %>m²</div>
+    </div>
+    <div class="prop-card-footer">
+      <a class="btn-details" href="<%= urlDetalhe %>"><%= t('common.details') %></a>
+      <a class="btn-wa-small" href="https://wa.me/<%= WHATSAPP %>?text=<%= msg %>" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i><span class="btn-wa-label"><%= t('common.whatsapp') %></span></a>
+    </div>
+  </div>
+</article>

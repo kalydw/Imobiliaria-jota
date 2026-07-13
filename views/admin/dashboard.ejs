@@ -1,0 +1,76 @@
+<%- include('_top', { aba: 'dashboard' }) %>
+<h2 class="admin-page-title">Visão Geral</h2>
+<p class="admin-updated-at">Atualizado em <%= dataAtualizacao %></p>
+
+<% if (erroDashboard) { %>
+  <div class="admin-data-alert"><i class="fa-solid fa-circle-exclamation"></i> Não foi possível carregar os dados do dashboard.</div>
+<% } %>
+
+<% const c = dados.contagens; const cards = [
+  [c.total_imoveis || 0, 'Imóveis cadastrados', 'fa-building'],
+  [c.imoveis_disponiveis || 0, 'Disponíveis', 'fa-circle-check'],
+  [c.imoveis_alugados || 0, 'Alugados', 'fa-key'],
+  [c.imoveis_reservados || 0, 'Reservados', 'fa-clock'],
+  [c.total_clientes || 0, 'Clientes / leads', 'fa-user-tie'],
+  [c.total_contatos || 0, 'Contatos recebidos', 'fa-envelope'],
+]; %>
+<div class="admin-stats-grid">
+  <% cards.forEach(function(card){ %>
+    <div class="admin-stat-card">
+      <div class="num"><%= card[0] %></div>
+      <div class="lbl"><%= card[1] %></div>
+      <div class="chg"><i class="fa-solid <%= card[2] %>"></i> dados do banco</div>
+    </div>
+  <% }); %>
+</div>
+
+<div class="admin-table-wrap admin-dashboard-section">
+  <div class="admin-table-head"><h3>Últimos imóveis cadastrados</h3></div>
+  <% if (dados.ultimos_imoveis.length) { %>
+    <div class="admin-table-scroll">
+      <table class="admin-table">
+        <thead><tr><th>Código</th><th>Título</th><th>Região</th><th>Preço</th><th>Status</th><th>Cadastro</th><th>Ação</th></tr></thead>
+        <tbody>
+          <% dados.ultimos_imoveis.forEach(function(imovel){ %>
+            <tr>
+              <td>#<%= imovel.id %></td>
+              <td class="admin-cell-title"><%= imovel.titulo %></td>
+              <td><%= imovel.regiao %></td>
+              <td><%= formatarPreco(imovel.preco, imovel.moeda) %></td>
+              <td><span class="status-badge <%= classeStatusAdmin(imovel.status) %>"><%= rotuloStatusAdmin(imovel.status) %></span></td>
+              <td><%= formatarDataPainel(imovel.criado_em) %></td>
+              <td><a href="/imovel/<%= imovel.id %>" class="btn btn-ghost admin-view-button" target="_blank" aria-label="Visualizar"><i class="fa-solid fa-eye"></i></a></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="admin-empty-state">Nenhum imóvel cadastrado ainda.</p>
+  <% } %>
+</div>
+
+<div class="admin-table-wrap admin-dashboard-section">
+  <div class="admin-table-head"><h3>Últimos contatos recebidos</h3></div>
+  <% if (dados.ultimos_contatos.length) { %>
+    <div class="admin-table-scroll">
+      <table class="admin-table">
+        <thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Status</th><th>Cadastro</th></tr></thead>
+        <tbody>
+          <% dados.ultimos_contatos.forEach(function(contato){ %>
+            <tr>
+              <td class="admin-cell-title"><%= contato.nome %></td>
+              <td><%= contato.telefone || '-' %></td>
+              <td><%= contato.email || '-' %></td>
+              <td><span class="status-badge <%= classeStatusAdmin(contato.status) %>"><%= rotuloStatusAdmin(contato.status) %></span></td>
+              <td><%= formatarDataPainel(contato.criado_em) %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="admin-empty-state">Nenhum contato recebido ainda.</p>
+  <% } %>
+</div>
+<%- include('_bottom') %>

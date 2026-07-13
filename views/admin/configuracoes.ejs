@@ -1,0 +1,35 @@
+<%- include('_top', { aba: 'configuracoes' }) %>
+<div class="admin-section-heading">
+  <div>
+    <h2 class="admin-page-title">Configurações</h2>
+    <p class="admin-updated-at">Imagem principal da página inicial</p>
+  </div>
+</div>
+
+<%- include('_flash') %>
+
+<% if (erroConfiguracoes) { %>
+  <div class="admin-data-alert"><i class="fa-solid fa-circle-exclamation"></i> Não foi possível carregar a imagem atual.</div>
+<% } %>
+
+<form action="/admin/configuracoes/salvar" method="post" enctype="multipart/form-data" class="contact-form admin-property-form">
+  <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+  <div class="admin-form-heading">
+    <div><h3>Imagem atual da home</h3></div>
+  </div>
+
+  <div class="admin-current-image">
+    <img src="<%= assetSrc(imagemHero) %>" alt="Imagem principal atual da página inicial">
+  </div>
+
+  <div class="form-group">
+    <label for="imagem-hero">Nova imagem *</label>
+    <input id="imagem-hero" name="imagem_hero" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
+    <small class="admin-field-help">JPG, PNG ou WEBP, até 5 MB.</small>
+  </div>
+
+  <div class="admin-form-actions">
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Salvar imagem</button>
+  </div>
+</form>
+<%- include('_bottom') %>

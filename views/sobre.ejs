@@ -1,0 +1,51 @@
+<%- include('partials/head', { title: t('about.title'), description: t('about.description'), canonical: urlSeoPublica('sobre'), ogImage: ogImage, robots: 'index, follow', hreflangRoute: 'sobre' }) %>
+<body data-page="about">
+<%- include('partials/header', { activeNav: 'about' }) %>
+
+<main id="page-about">
+  <section class="about-page-hero">
+    <div class="container container-wide about-page-hero-grid">
+      <div class="about-page-hero-copy">
+        <div class="section-tag"><%= t('about.tag') %></div>
+        <h1><%= t('about.hero_title') %></h1>
+        <h2><%= t('about.hero_subtitle') %></h2>
+        <p><%= t('about.hero_text') %></p>
+        <div class="about-page-hero-actions"><a href="<%= urlComIdioma('/catalogo') %>" class="btn btn-primary"><%= t('home.available') %></a><a href="https://wa.me/<%= WHATSAPP %>" class="btn btn-outline" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> <%= t('common.whatsapp') %></a></div>
+      </div>
+      <figure class="about-page-hero-photo"><img src="/assets/images/jonas-fundador-hero.png" width="740" height="1600" alt="Jonas, fundador da JOTA Imóveis"></figure>
+    </div>
+  </section>
+
+  <section class="section about-founder-section">
+    <div class="container about-founder-grid">
+      <div><div class="section-tag"><%= t('about.jonas_tag') %></div><h2 class="section-title"><%= t('about.jonas_title') %></h2></div>
+      <div class="about-story-copy"><p class="about-story-lead"><%= t('about.jonas_p1') %></p><p><%= t('about.jonas_p2') %></p><p><%= t('about.jonas_p3') %></p><p class="about-story-highlight"><%= t('about.jonas_p4') %></p></div>
+    </div>
+  </section>
+
+  <section class="section about-purpose-section">
+    <div class="container container-wide">
+      <div class="about-section-heading"><div class="section-tag"><%= t('about.why_tag') %></div><h2 class="section-title"><%= t('about.why_title') %></h2><p class="section-sub"><%= t('about.why_text') %></p></div>
+      <div class="about-purpose-grid">
+        <article><span>01</span><h3><%= t('about.card1_title') %></h3><p><%= t('about.card1_text') %></p></article>
+        <article><span>02</span><h3><%= t('about.card2_title') %></h3><p><%= t('about.card2_text') %></p></article>
+        <article><span>03</span><h3><%= t('about.card3_title') %></h3><p><%= t('about.card3_text') %></p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section about-mission-section">
+    <div class="container container-wide about-mission-grid">
+      <figure class="about-mission-photo"><img src="/assets/images/jonas-fundador-missao.png" width="743" height="1600" loading="lazy" alt="Jonas, fundador da JOTA Imóveis"></figure>
+      <div class="about-mission-copy"><div class="section-tag"><%= t('about.mission_tag') %></div><h2 class="section-title"><%= t('about.mission_title') %></h2><p><%= t('about.mission_p1') %></p><p><%= t('about.mission_p2') %></p><div class="about-mission-signature"><span>Jonas</span><small><%= t('about.founder_role') %></small></div></div>
+    </div>
+  </section>
+
+  <section class="section about-audience-section">
+    <div class="container"><div class="about-section-heading"><div class="section-tag"><%= t('about.audience_tag') %></div><h2 class="section-title"><%= t('about.audience_title') %></h2></div><div class="about-audience-grid"><span><i class="fa-solid fa-stethoscope"></i><%= t('about.audience1') %></span><span><i class="fa-solid fa-graduation-cap"></i><%= t('about.audience2') %></span><span><i class="fa-solid fa-people-roof"></i><%= t('about.audience3') %></span><span><i class="fa-solid fa-briefcase"></i><%= t('about.audience4') %></span><span><i class="fa-solid fa-shield-heart"></i><%= t('about.audience5') %></span></div></div>
+  </section>
+
+  <div class="cta-banner"><div class="container"><h2><%= t('about.cta_title') %></h2><p><%= t('about.cta_text') %></p><div class="cta-buttons"><a class="btn btn-primary" href="<%= urlComIdioma('/catalogo') %>"><i class="fa-solid fa-building"></i> <%= t('home.available') %></a><a class="btn btn-outline-white" href="https://wa.me/<%= WHATSAPP %>" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> <%= t('common.whatsapp') %></a></div></div></div>
+</main>
+
+<%- include('partials/footer') %>

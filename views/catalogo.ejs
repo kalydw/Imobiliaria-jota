@@ -1,0 +1,93 @@
+<%- include('partials/head', { title: t('catalog.title'), description: t('catalog.description'), canonical: urlSeoPublica('catalogo'), ogImage: ogImage, robots: 'index, follow', hreflangRoute: 'catalogo', leaflet: true }) %>
+<body data-page="catalog">
+<%- include('partials/header', { activeNav: 'catalog' }) %>
+
+<main id="page-catalog" style="padding-top:72px">
+  <section class="section">
+    <div class="container container-wide">
+      <div class="catalog-mobile-tools">
+        <form class="catalog-mobile-search" method="get" action="/catalogo">
+          <input type="hidden" name="lang" value="<%= idiomaAtual %>">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <label class="sr-only" for="mobile-busca"><%= t('catalog.search') %></label>
+          <input type="search" id="mobile-busca" name="busca" value="<%= filtros.busca %>" placeholder="<%= t('catalog.search_placeholder') %>">
+          <button type="submit" aria-label="<%= t('catalog.search') %>"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </form>
+        <div class="catalog-mobile-actions">
+          <a href="#catalog-map"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span><%= t('catalog.mobile_map') %></span></a>
+          <a href="https://wa.me/<%= WHATSAPP %>" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span><%= t('catalog.mobile_service') %></span></a>
+          <button type="button" class="catalog-filters-toggle" aria-expanded="false" aria-controls="catalog-filters-panel" data-closed-label="<%= t('catalog.mobile_filters') %>" data-open-label="<%= t('catalog.close_filters') %>">
+            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+            <span data-filters-toggle-label><%= t('catalog.mobile_filters') %></span>
+            <i class="fa-solid fa-chevron-down catalog-filters-toggle-arrow" aria-hidden="true"></i>
+          </button>
+        </div>
+        <nav class="catalog-mobile-chips" aria-label="<%= t('catalog.quick_filters') %>">
+          <a href="<%= urlComIdioma('/catalogo', { quartos: '1' }) %>" class="<%= filtros.quartos === '1' ? 'active' : '' %>">1 <%= t('catalog.bedroom_singular') %></a>
+          <a href="<%= urlComIdioma('/catalogo', { quartos: '2' }) %>" class="<%= filtros.quartos === '2' ? 'active' : '' %>">2 <%= t('catalog.bedroom_plural') %></a>
+          <a href="<%= urlComIdioma('/catalogo', { quartos: '3' }) %>" class="<%= filtros.quartos === '3' ? 'active' : '' %>">3 <%= t('catalog.bedroom_plural') %></a>
+          <a href="<%= urlComIdioma('/catalogo', { faculdade_proxima: 'UCP' }) %>" class="<%= filtros.faculdade_proxima === 'UCP' ? 'active' : '' %>"><%= t('catalog.near_ucp') %></a>
+          <a href="<%= urlComIdioma('/catalogo', { status: 'disponivel' }) %>" class="<%= filtros.status === 'disponivel' ? 'active' : '' %>"><%= t('catalog.available_status') %></a>
+        </nav>
+      </div>
+      <div class="catalog-hero-panel">
+        <div class="catalog-hero-copy">
+          <div class="section-tag"><%= t('catalog.tag') %></div>
+          <h1 class="section-title"><%= t('catalog.hero_title') %></h1>
+          <p class="section-sub"><%= t('catalog.hero_text') %></p>
+          <div class="catalog-hero-points"><span><i class="fa-solid fa-circle-check"></i> <%= t('catalog.organized') %></span><span><i class="fa-solid fa-images"></i> <%= t('catalog.photos') %></span><span><i class="fa-solid fa-filter"></i> <%= t('catalog.filters_complete') %></span></div>
+        </div>
+        <aside class="catalog-hero-help"><div class="catalog-hero-help-icon"><i class="fa-brands fa-whatsapp"></i></div><div><span><%= t('catalog.direct') %></span><p><%= t('catalog.start_help') %></p></div><a href="https://wa.me/<%= WHATSAPP %>" class="btn btn-outline-white" target="_blank"><%= t('common.whatsapp') %></a></aside>
+      </div>
+
+      <div class="catalog-layout">
+        <aside class="filters-panel" id="catalog-filters-panel">
+          <div class="catalog-filter-heading"><i class="fa-solid fa-sliders"></i><div><h2><%= t('catalog.filter_title') %></h2><p><%= t('catalog.filter_text') %></p></div></div>
+          <form method="get" action="/catalogo"><input type="hidden" name="lang" value="<%= idiomaAtual %>">
+            <div class="filter-group"><label class="filter-label" for="busca"><%= t('catalog.search') %></label><input type="text" id="busca" name="busca" value="<%= filtros.busca %>" placeholder="<%= t('catalog.search_placeholder') %>"></div>
+            <div class="filter-group"><label class="filter-label" for="regiao"><%= t('catalog.region') %></label><select id="regiao" name="regiao"><option value=""><%= t('catalog.all') %></option><% opcoes.regiao.forEach(function(o){ %><option value="<%= o %>" <%= filtros.regiao === o ? 'selected' : '' %>><%= o %></option><% }); %></select></div>
+            <div class="filter-group"><label class="filter-label" for="faculdade_proxima"><%= t('catalog.college') %></label><select id="faculdade_proxima" name="faculdade_proxima"><option value=""><%= t('catalog.all_colleges') %></option><% opcoes.faculdade_proxima.forEach(function(o){ %><option value="<%= o %>" <%= filtros.faculdade_proxima === o ? 'selected' : '' %>><%= o %></option><% }); %></select></div>
+            <div class="filter-group"><label class="filter-label" for="tipo"><%= t('catalog.type') %></label><select id="tipo" name="tipo"><option value=""><%= t('catalog.all_m') %></option><% opcoes.tipo.forEach(function(o){ %><option value="<%= o %>" <%= filtros.tipo === o ? 'selected' : '' %>><%= o %></option><% }); %></select></div>
+            <div class="filter-group"><label class="filter-label" for="quartos"><%= t('catalog.bedrooms') %></label><select id="quartos" name="quartos"><option value=""><%= t('catalog.all_m') %></option><% [1,2,3,4].forEach(function(q){ %><option value="<%= q %>" <%= filtros.quartos === String(q) ? 'selected' : '' %>><%= q %>+</option><% }); %></select></div>
+            <div class="filter-group"><label class="filter-label" for="status"><%= t('catalog.status') %></label><select id="status" name="status"><option value=""><%= t('catalog.public_status') %></option><option value="disponivel" <%= filtros.status === 'disponivel' ? 'selected' : '' %>><%= t('catalog.available_status') %></option><option value="reservado" <%= filtros.status === 'reservado' ? 'selected' : '' %>><%= t('catalog.reserved_status') %></option></select></div>
+            <div class="filter-group"><label class="filter-label" for="faixa_preco"><%= t('catalog.quick_price') %></label><select id="faixa_preco" name="faixa_preco"><option value=""><%= t('catalog.any_price') %></option><option value="0-300" <%= filtros.faixa_preco === '0-300' ? 'selected' : '' %>><%= t('catalog.up_to') %></option><option value="300-500" <%= filtros.faixa_preco === '300-500' ? 'selected' : '' %>>USD 300 a 500</option><option value="500-800" <%= filtros.faixa_preco === '500-800' ? 'selected' : '' %>>USD 500 a 800</option><option value="800+" <%= filtros.faixa_preco === '800+' ? 'selected' : '' %>><%= t('catalog.above') %></option></select></div>
+            <div class="filter-group"><label class="filter-label"><%= t('catalog.price') %></label><div class="filter-range"><input type="number" name="preco_min" min="0" step="0.01" value="<%= filtros.preco_min %>" placeholder="<%= t('catalog.minimum') %>"><input type="number" name="preco_max" min="0" step="0.01" value="<%= filtros.preco_max %>" placeholder="<%= t('catalog.maximum') %>"></div></div>
+            <div class="filter-group"><label class="filter-label"><%= t('catalog.area') %></label><div class="filter-range"><input type="number" name="area_min" min="0" value="<%= filtros.area_min %>" placeholder="<%= t('catalog.minimum') %>"><input type="number" name="area_max" min="0" value="<%= filtros.area_max %>" placeholder="<%= t('catalog.maximum') %>"></div></div>
+            <button type="submit" class="btn-filter-apply"><i class="fa-solid fa-sliders"></i> <%= t('catalog.apply') %></button>
+            <a href="<%= urlComIdioma('/catalogo') %>" class="btn-filter-clear" style="display:block;text-align:center"><%= t('catalog.clear') %></a>
+          </form>
+          <div class="catalog-sidebar-support">
+            <article><i class="fa-solid fa-lightbulb"></i><div><strong><%= t('catalog.tip') %></strong><p><%= t('catalog.tip_text') %></p></div></article>
+            <article><i class="fa-brands fa-whatsapp"></i><div><strong><%= t('catalog.need_help') %></strong><p><%= t('catalog.help_text') %></p><a href="https://wa.me/<%= WHATSAPP %>" target="_blank"><%= t('catalog.start_talk') %> <i class="fa-solid fa-arrow-right"></i></a></div></article>
+          </div>
+        </aside>
+
+        <div class="catalog-results">
+          <form method="get" action="/catalogo" class="catalog-sort-bar"><input type="hidden" name="lang" value="<%= idiomaAtual %>">
+            <% Object.entries(filtros).forEach(function([nome, valor]){ if (nome === 'ordem' || valor === '') return; %><input type="hidden" name="<%= nome %>" value="<%= valor %>"><% }); %>
+            <span id="results-count"><%= imoveis.length %> <%= t('catalog.results') %></span>
+            <select name="ordem" onchange="this.form.submit()"><option value=""><%= t('catalog.sort') %></option><option value="recentes" <%= filtros.ordem === 'recentes' ? 'selected' : '' %>><%= t('catalog.recent') %></option><option value="preco_asc" <%= filtros.ordem === 'preco_asc' ? 'selected' : '' %>><%= t('catalog.low_price') %></option><option value="preco_desc" <%= filtros.ordem === 'preco_desc' ? 'selected' : '' %>><%= t('catalog.high_price') %></option><option value="area_desc" <%= filtros.ordem === 'area_desc' ? 'selected' : '' %>><%= t('catalog.large_area') %></option></select>
+          </form>
+
+          <% if (erroCatalogo) { %>
+            <div class="catalog-empty"><i class="fa-solid fa-circle-exclamation"></i><p><%= t('catalog.load_error') %></p><a href="https://wa.me/<%= WHATSAPP %>" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> <%= t('common.contact_team') %></a></div>
+          <% } else if (!imoveis.length) { %>
+            <div class="catalog-empty"><i class="fa-solid fa-magnifying-glass"></i><p><%= t('catalog.empty') %></p><div class="property-empty-actions"><a href="<%= urlComIdioma('/catalogo') %>" class="btn btn-outline"><%= t('catalog.clear') %></a><a href="https://wa.me/<%= WHATSAPP %>" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> <%= t('catalog.ask_help') %></a></div></div>
+          <% } else { %>
+            <div class="properties-grid" id="catalog-grid-db">
+              <% imoveis.forEach(function(imovel){ %><%- include('partials/card', { imovel: imovel }) %><% }); %>
+              <% if (imoveis.length < 3) { %>
+                <aside class="property-support-card"><i class="fa-brands fa-whatsapp"></i><span><%= t('catalog.need_help') %></span><h3><%= t('catalog.tell_us') %></h3><p><%= t('catalog.guidance') %></p><a href="https://wa.me/<%= WHATSAPP %>" class="btn btn-outline-white" target="_blank"><%= t('common.whatsapp') %></a></aside>
+              <% } %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+      <div class="catalog-bottom-cta"><div class="catalog-bottom-icon"><i class="fa-solid fa-house-circle-question"></i></div><div><span><%= t('catalog.not_found') %></span><p><%= t('catalog.not_found_text') %></p></div><a href="https://wa.me/<%= WHATSAPP %>" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> <%= t('common.whatsapp') %></a></div>
+    </div>
+  </section>
+
+  <section class="map-section" id="catalog-map"><div class="container container-wide"><div class="section-tag"><%= t('catalog.location') %></div><h2 class="section-title" style="margin-bottom:24px"><%= t('catalog.map') %></h2><div id="map"></div></div></section>
+</main>
+
+<%- include('partials/footer', { leaflet: true, preScript: '<script>window.catalogMapProperties = ' + mapaJson + ';</script>' }) %>

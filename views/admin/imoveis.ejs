@@ -1,0 +1,177 @@
+<%- include('_top', { aba: 'imoveis' }) %>
+<% const v = (campo, padrao) => (imovel && imovel[campo] != null && imovel[campo] !== '') ? imovel[campo] : (padrao !== undefined ? padrao : ''); %>
+<div class="admin-section-heading">
+  <div>
+    <h2 class="admin-page-title">Gerenciar Imóveis</h2>
+    <p class="admin-updated-at"><%= imoveis.length %> resultado(s) encontrado(s)</p>
+  </div>
+  <a href="/admin/imoveis?acao=novo" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Cadastrar imóvel</a>
+</div>
+
+<%- include('_flash') %>
+
+<% if (erroImoveis) { %>
+  <div class="admin-data-alert"><i class="fa-solid fa-circle-exclamation"></i> Não foi possível carregar os imóveis.</div>
+<% } %>
+
+<% if (acao === 'novo' || acao === 'editar') { %>
+  <form action="/admin/imoveis/salvar" method="post" enctype="multipart/form-data" class="contact-form admin-property-form">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <% if (imovel) { %><input type="hidden" name="id" value="<%= imovel.id %>"><% } %>
+
+    <div class="admin-form-heading">
+      <div>
+        <h3><%= imovel ? 'Editar imóvel #' + imovel.id : 'Cadastrar imóvel' %></h3>
+        <p>Preencha os dados principais e as imagens do imóvel.</p>
+      </div>
+      <a href="/admin/imoveis" class="btn btn-ghost"><i class="fa-solid fa-xmark"></i> Fechar</a>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group"><label for="titulo">Título *</label><input id="titulo" name="titulo" maxlength="180" value="<%= v('titulo') %>" required></div>
+      <div class="form-group"><label for="endereco">Endereço *</label><input id="endereco" name="endereco" maxlength="255" value="<%= v('endereco') %>" required></div>
+    </div>
+    <div class="admin-form-grid-4">
+      <div class="form-group"><label for="tipo">Tipo *</label><select id="tipo" name="tipo" required>
+        <% ['Apartamento','Kitnet','Casa','Comercial','Studio'].forEach(function(o){ %><option value="<%= o %>" <%= v('tipo','Apartamento') === o ? 'selected' : '' %>><%= o %></option><% }); %>
+      </select></div>
+      <div class="form-group"><label for="finalidade">Finalidade *</label><select id="finalidade" name="finalidade" required>
+        <% ['Aluguel','Venda'].forEach(function(o){ %><option value="<%= o %>" <%= v('finalidade','Aluguel') === o ? 'selected' : '' %>><%= o %></option><% }); %>
+      </select></div>
+      <div class="form-group"><label for="preco">Preço *</label><input id="preco" name="preco" type="number" min="0" step="0.01" value="<%= v('preco','0.00') %>" required></div>
+      <div class="form-group"><label for="moeda">Moeda *</label><select id="moeda" name="moeda" required>
+        <% [['USD','USD'],['PYG','Gs.'],['BRL','R$']].forEach(function(m){ %><option value="<%= m[0] %>" <%= v('moeda','USD') === m[0] ? 'selected' : '' %>><%= m[1] %></option><% }); %>
+      </select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label for="regiao">Região *</label><input id="regiao" name="regiao" maxlength="120" value="<%= v('regiao') %>" required></div>
+      <div class="form-group"><label for="faculdade_proxima">Faculdade próxima *</label><input id="faculdade_proxima" name="faculdade_proxima" maxlength="120" value="<%= v('faculdade_proxima') %>" required></div>
+    </div>
+    <div class="admin-form-grid-4">
+      <div class="form-group"><label for="area">Área (m²)</label><input id="area" name="area" type="number" min="0" step="0.01" value="<%= v('area',0) %>"></div>
+      <div class="form-group"><label for="quartos">Quartos</label><input id="quartos" name="quartos" type="number" min="0" value="<%= v('quartos',0) %>"></div>
+      <div class="form-group"><label for="banheiros">Banheiros</label><input id="banheiros" name="banheiros" type="number" min="0" value="<%= v('banheiros',0) %>"></div>
+      <div class="form-group"><label for="vagas">Vagas</label><input id="vagas" name="vagas" type="number" min="0" value="<%= v('vagas',0) %>"></div>
+    </div>
+    <div class="admin-form-grid-4">
+      <div class="form-group"><label for="status">Status *</label><select id="status" name="status" required>
+        <% [['disponivel','Disponível'],['alugado','Alugado'],['reservado','Reservado'],['inativo','Inativo']].forEach(function(s){ %><option value="<%= s[0] %>" <%= v('status','disponivel') === s[0] ? 'selected' : '' %>><%= s[1] %></option><% }); %>
+      </select></div>
+      <div class="form-group"><label for="destaque">Destaque</label><select id="destaque" name="destaque"><option value="0">Não</option><option value="1" <%= Number(v('destaque',0)) === 1 ? 'selected' : '' %>>Sim</option></select></div>
+      <div class="form-group"><label for="mobiliado">Mobiliado</label><select id="mobiliado" name="mobiliado"><option value="0">Não</option><option value="1" <%= Number(v('mobiliado',0)) === 1 ? 'selected' : '' %>>Sim</option></select></div>
+      <div class="form-group"><label for="imagem_principal">Imagem principal</label><input id="imagem_principal" name="imagem_principal" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label for="descricao_curta">Descrição curta</label><textarea id="descricao_curta" name="descricao_curta" maxlength="1000"><%= v('descricao_curta') %></textarea></div>
+      <div class="form-group"><label for="descricao_completa">Descrição completa</label><textarea id="descricao_completa" name="descricao_completa"><%= v('descricao_completa') %></textarea></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="number" step="any" value="<%= v('latitude') %>"></div>
+      <div class="form-group"><label for="longitude">Longitude</label><input id="longitude" name="longitude" type="number" step="any" value="<%= v('longitude') %>"></div>
+    </div>
+    <div class="form-group"><label for="fotos_adicionais">Fotos adicionais</label><input id="fotos_adicionais" name="fotos_adicionais" type="file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small class="admin-field-help">JPG, PNG ou WEBP, até 5 MB por arquivo.</small></div>
+
+    <% if (imovel && imovel.imagem_principal) { %>
+      <div class="admin-current-image"><span>Imagem principal atual</span><img src="<%= assetSrc(imovel.imagem_principal) %>" alt="Imagem principal atual"></div>
+    <% } %>
+
+    <section class="admin-video-section">
+      <div class="admin-table-head">
+        <div><h3>Vídeos do imóvel</h3><small class="admin-field-help">Adicione links do YouTube, Instagram, TikTok, Google Drive ou outra URL de vídeo.</small></div>
+      </div>
+
+      <% if (videos.length) { %>
+        <div class="admin-video-existing-list">
+          <% videos.forEach(function(video){ %>
+            <div class="admin-video-row existing">
+              <input type="hidden" name="videos_existentes[<%= video.id %>][id]" value="<%= video.id %>">
+              <div class="form-group"><label>Título</label><input name="videos_existentes[<%= video.id %>][titulo]" maxlength="160" value="<%= video.titulo %>"></div>
+              <div class="form-group admin-video-url"><label>URL</label><input name="videos_existentes[<%= video.id %>][url]" type="url" maxlength="2048" value="<%= video.url %>"></div>
+              <label class="admin-video-remove"><input type="checkbox" name="videos_existentes[<%= video.id %>][remover]" value="1"> Remover</label>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+
+      <div class="admin-video-new-list">
+        <% for (let i = 0; i < 3; i++) { %>
+          <div class="admin-video-row">
+            <div class="form-group"><label>Título <%= i + 1 %></label><input name="videos_novos[<%= i %>][titulo]" maxlength="160" placeholder="Ex.: Tour pelo apartamento"></div>
+            <div class="form-group admin-video-url"><label>URL do vídeo</label><input name="videos_novos[<%= i %>][url]" type="url" maxlength="2048" placeholder="https://..."></div>
+          </div>
+        <% } %>
+      </div>
+    </section>
+
+    <div class="admin-form-actions">
+      <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> <%= imovel ? 'Atualizar imóvel' : 'Cadastrar imóvel' %></button>
+      <a href="/admin/imoveis" class="btn btn-outline">Cancelar</a>
+    </div>
+  </form>
+
+  <% if (imovel && fotos.length) { %>
+    <div class="admin-table-wrap admin-existing-photos">
+      <div class="admin-table-head"><h3>Fotos adicionais atuais</h3></div>
+      <div class="admin-photo-grid">
+        <% fotos.forEach(function(foto){ %>
+          <div class="admin-photo-item">
+            <img src="<%= assetSrc(foto.caminho) %>" alt="Foto adicional do imóvel">
+            <form action="/admin/imoveis/foto/excluir" method="post" onsubmit="return confirm('Excluir esta foto?')">
+              <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+              <input type="hidden" name="foto_id" value="<%= foto.id %>">
+              <input type="hidden" name="imovel_id" value="<%= imovel.id %>">
+              <button type="submit" class="btn admin-delete-photo"><i class="fa-solid fa-trash"></i> Excluir foto</button>
+            </form>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  <% } %>
+<% } %>
+
+<form method="get" action="/admin/imoveis" class="admin-filters">
+  <div class="form-group admin-filter-search"><label for="filtro-busca">Buscar</label><input id="filtro-busca" name="busca" value="<%= filtros.busca %>" placeholder="Título ou endereço"></div>
+  <div class="form-group"><label for="filtro-status">Status</label><select id="filtro-status" name="status"><option value="">Todos</option><% [['disponivel','Disponível'],['alugado','Alugado'],['reservado','Reservado'],['inativo','Inativo']].forEach(function(s){ %><option value="<%= s[0] %>" <%= filtros.status === s[0] ? 'selected' : '' %>><%= s[1] %></option><% }); %></select></div>
+  <div class="form-group"><label for="filtro-regiao">Região</label><select id="filtro-regiao" name="regiao"><option value="">Todas</option><% opcoes.regiao.forEach(function(o){ %><option value="<%= o %>" <%= filtros.regiao === o ? 'selected' : '' %>><%= o %></option><% }); %></select></div>
+  <div class="form-group"><label for="filtro-tipo">Tipo</label><select id="filtro-tipo" name="tipo"><option value="">Todos</option><% opcoes.tipo.forEach(function(o){ %><option value="<%= o %>" <%= filtros.tipo === o ? 'selected' : '' %>><%= o %></option><% }); %></select></div>
+  <div class="form-group"><label for="filtro-faculdade">Faculdade</label><select id="filtro-faculdade" name="faculdade_proxima"><option value="">Todas</option><% opcoes.faculdade_proxima.forEach(function(o){ %><option value="<%= o %>" <%= filtros.faculdade_proxima === o ? 'selected' : '' %>><%= o %></option><% }); %></select></div>
+  <div class="form-group"><label for="filtro-destaque">Destaque</label><select id="filtro-destaque" name="destaque"><option value="">Todos</option><option value="1" <%= filtros.destaque === '1' ? 'selected' : '' %>>Sim</option><option value="0" <%= filtros.destaque === '0' ? 'selected' : '' %>>Não</option></select></div>
+  <div class="admin-filter-actions"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Filtrar</button><a href="/admin/imoveis" class="btn btn-ghost">Limpar</a></div>
+</form>
+
+<div class="admin-table-wrap">
+  <% if (imoveis.length) { %>
+    <div class="admin-table-scroll">
+      <table class="admin-table admin-properties-table">
+        <thead><tr><th>Código</th><th>Imagem</th><th>Título</th><th>Região</th><th>Tipo</th><th>Finalidade</th><th>Preço</th><th>Status</th><th>Destaque</th><th>Cadastro</th><th>Ações</th></tr></thead>
+        <tbody>
+          <% imoveis.forEach(function(imv){ %>
+            <tr>
+              <td>#<%= imv.id %></td>
+              <td><% if (imv.imagem_principal) { %><img class="admin-property-thumb" src="<%= assetSrc(imv.imagem_principal) %>" alt=""><% } else { %><span class="admin-property-placeholder"><i class="fa-solid fa-image"></i></span><% } %></td>
+              <td class="admin-cell-title" title="<%= imv.titulo %>"><%= imv.titulo %></td>
+              <td><%= imv.regiao %></td>
+              <td><%= imv.tipo %></td>
+              <td><%= imv.finalidade %></td>
+              <td><%= formatarPreco(imv.preco, imv.moeda) %></td>
+              <td><span class="status-badge <%= classeStatusAdmin(imv.status) %>"><%= rotuloStatusAdmin(imv.status) %></span></td>
+              <td><%= Number(imv.destaque) === 1 ? 'Sim' : 'Não' %></td>
+              <td><%= formatarDataPainel(imv.criado_em) %></td>
+              <td><div class="admin-row-actions">
+                <a href="/admin/imoveis?acao=editar&id=<%= imv.id %>" class="btn btn-ghost" aria-label="Editar"><i class="fa-solid fa-pen"></i></a>
+                <a href="/imovel/<%= imv.id %>" class="btn btn-ghost admin-view-button" target="_blank" aria-label="Visualizar"><i class="fa-solid fa-eye"></i></a>
+                <form action="/admin/imoveis/excluir" method="post" onsubmit="return confirm('Excluir este imóvel? Esta ação não pode ser desfeita.')">
+                  <input type="hidden" name="csrf_token" value="<%= csrfToken %>"><input type="hidden" name="id" value="<%= imv.id %>">
+                  <button type="submit" class="btn btn-ghost admin-delete-button" aria-label="Excluir"><i class="fa-solid fa-trash"></i></button>
+                </form>
+              </div></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="admin-empty-state">Nenhum imóvel encontrado.</p>
+  <% } %>
+</div>
+<%- include('_bottom') %>

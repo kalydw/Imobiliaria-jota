@@ -1,0 +1,117 @@
+<%- include('partials/head', {
+  title: imovel ? (imovel.titulo + ' | Jota Imóveis') : (t('property.not_found') + ' | Jota Imóveis'),
+  description: descricaoSocial,
+  canonical: urlSeoPublica(rotaCanonica),
+  ogImage: ogImage,
+  robots: imovel ? 'index, follow' : 'noindex, follow',
+  hreflangRoute: rotaCanonica,
+  leaflet: true
+}) %>
+<body data-page="detail">
+<%- include('partials/header', { activeNav: 'catalog' }) %>
+
+<main class="public-detail-page">
+  <% if (!imovel) { %>
+    <section class="section"><div class="container"><div class="catalog-empty"><i class="fa-solid fa-house-circle-xmark"></i><h1 class="section-title"><%= t('property.not_found') %></h1><p><%= t('property.not_found_text') %></p><a href="<%= urlComIdioma('/catalogo') %>" class="btn btn-primary"><%= t('common.back_catalog') %></a></div></div></section>
+  <% } else { %>
+    <div class="container public-detail-shell">
+      <a class="btn-back public-detail-back" href="<%= urlComIdioma('/catalogo') %>"><i class="fa-solid fa-arrow-left"></i> <%= t('common.back_catalog') %></a>
+
+      <section class="detail-top-grid">
+        <div class="detail-top-gallery">
+          <section class="detail-carousel" data-detail-carousel tabindex="0" aria-label="<%= t('property.gallery') %>">
+            <div class="detail-carousel-stage">
+              <% galeria.forEach(function(imagem, indice){ %>
+                <figure class="detail-carousel-slide <%= indice === 0 ? 'active' : '' %>" data-carousel-slide aria-hidden="<%= indice === 0 ? 'false' : 'true' %>">
+                  <img src="<%= assetSrc(imagem) %>" alt="<%= imovel.titulo %> — foto <%= indice + 1 %>" onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200&q=80'">
+                </figure>
+              <% }); %>
+              <div class="detail-carousel-count"><span data-carousel-current>1</span> / <%= galeria.length %></div>
+              <% if (galeria.length > 1) { %>
+                <button type="button" class="detail-carousel-arrow previous" data-carousel-previous aria-label="<%= idiomaAtual === 'es' ? 'Imagen anterior' : 'Imagem anterior' %>"><i class="fa-solid fa-chevron-left"></i></button>
+                <button type="button" class="detail-carousel-arrow next" data-carousel-next aria-label="<%= idiomaAtual === 'es' ? 'Siguiente imagen' : 'Próxima imagem' %>"><i class="fa-solid fa-chevron-right"></i></button>
+              <% } %>
+            </div>
+            <% if (galeria.length > 1) { %>
+              <div class="detail-carousel-thumbs" aria-label="<%= idiomaAtual === 'es' ? 'Miniaturas de la galería' : 'Miniaturas da galeria' %>">
+                <% galeria.forEach(function(imagem, indice){ %>
+                  <button type="button" class="detail-carousel-thumb <%= indice === 0 ? 'active' : '' %>" data-carousel-thumb="<%= indice %>" aria-label="Ver foto <%= indice + 1 %>"><img src="<%= assetSrc(imagem) %>" loading="lazy" alt="Miniatura de <%= imovel.titulo %> — foto <%= indice + 1 %>"></button>
+                <% }); %>
+              </div>
+            <% } %>
+          </section>
+        </div>
+
+        <aside class="detail-property-panel">
+          <div class="public-detail-badges"><span class="badge <%= imovel.status === 'reservado' ? 'badge-gold' : 'badge-green' %>"><%= rotuloStatusImovel(imovel.status) %></span><% if (Number(imovel.destaque) === 1) { %><span class="badge badge-gold"><%= idiomaAtual === 'es' ? 'Destacado' : 'Destaque' %></span><% } %></div>
+          <h1><%= imovel.titulo %></h1>
+          <div class="detail-panel-location"><span><i class="fa-solid fa-location-dot"></i><%= imovel.regiao %></span><span><i class="fa-solid fa-graduation-cap"></i><%= imovel.faculdade_proxima %></span></div>
+          <div class="detail-panel-price"><small>Valor de <%= String(imovel.finalidade).toLowerCase() %></small><strong><%= formatarPreco(imovel.preco, imovel.moeda) %></strong></div>
+          <div class="detail-hero-actions">
+            <a href="https://wa.me/<%= WHATSAPP %>?text=<%= encodeURIComponent('Olá, tenho interesse no imóvel: ' + imovel.titulo) %>" class="btn btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            <button type="button" class="btn btn-outline detail-share-button" data-share-url="<%= urlCompartilhamento %>" data-share-title="<%= imovel.titulo %>" onclick="shareProperty(this)"><i class="fa-solid fa-arrow-up-from-bracket"></i> Compartilhar</button>
+          </div>
+          <div class="detail-contact-assurance"><i class="fa-solid fa-comments"></i><div><strong><%= t('property.direct') %></strong><span><%= t('property.direct_text') %></span></div></div>
+          <div class="detail-summary-heading"><i class="fa-solid fa-list-check"></i><span><%= t('property.summary') %></span></div>
+          <div class="detail-summary-grid" aria-label="<%= t('property.summary') %>">
+            <div class="detail-summary-card"><i class="fa-solid fa-bed"></i><div><strong><%= imovel.quartos %></strong><span><%= t('property.bedrooms') %></span></div></div>
+            <div class="detail-summary-card"><i class="fa-solid fa-shower"></i><div><strong><%= imovel.banheiros %></strong><span><%= t('property.bathrooms') %></span></div></div>
+            <div class="detail-summary-card"><i class="fa-solid fa-car"></i><div><strong><%= imovel.vagas %></strong><span><%= t('property.parking') %></span></div></div>
+            <div class="detail-summary-card"><i class="fa-solid fa-ruler-combined"></i><div><strong><%= numberFormat(imovel.area, 0) %>m²</strong><span><%= t('property.area') %></span></div></div>
+            <div class="detail-summary-card"><i class="fa-solid fa-building"></i><div><strong><%= imovel.tipo %></strong><span><%= t('property.type') %></span></div></div>
+            <div class="detail-summary-card"><i class="fa-solid fa-couch"></i><div><strong><%= Number(imovel.mobiliado) === 1 ? (idiomaAtual === 'es' ? 'Sí' : 'Sim') : (idiomaAtual === 'es' ? 'No' : 'Não') %></strong><span><%= t('property.furnished') %></span></div></div>
+          </div>
+        </aside>
+      </section>
+
+      <div class="detail-content-grid">
+        <section class="detail-content-card detail-description-card">
+          <div class="detail-section-heading"><span><%= t('property.about_tag') %></span><h2><%= t('property.about') %></h2></div>
+          <div class="detail-desc"><p><%- nl2br(imovel.descricao_completa || imovel.descricao_curta || t('property.more')) %></p></div>
+        </section>
+
+        <aside class="detail-content-card detail-info-card">
+          <div class="detail-section-heading"><span><%= idiomaAtual === 'es' ? 'Detalles' : 'Detalhes' %></span><h2><%= idiomaAtual === 'es' ? 'Información adicional' : 'Informações adicionais' %></h2></div>
+          <dl class="detail-info-list">
+            <div><dt><%= idiomaAtual === 'es' ? 'Finalidad' : 'Finalidade' %></dt><dd><%= imovel.finalidade %></dd></div>
+            <div><dt><%= idiomaAtual === 'es' ? 'Referencia' : 'Referência' %></dt><dd>#<%= imovel.id %></dd></div>
+          </dl>
+        </aside>
+      </div>
+
+      <% if (videos.length) { %>
+        <section class="detail-content-card detail-videos-section">
+          <div class="detail-section-heading"><span><%= t('property.media') %></span><h2><%= t('property.videos') %></h2></div>
+          <div class="detail-videos-grid">
+            <% videos.forEach(function(video){ const embedYoutube = video.tipo === 'youtube' ? obterEmbedYoutube(video.url) : null; %>
+              <article class="detail-video-card">
+                <% if (embedYoutube) { %>
+                  <div class="detail-video-frame">
+                    <iframe src="<%= embedYoutube %>" title="<%= video.titulo %>" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                  </div>
+                <% } else { const rotulo = String(video.tipo).replace(/_/g, ' '); %>
+                  <div class="detail-video-placeholder"><i class="fa-solid fa-circle-play"></i><span><%= rotulo.charAt(0).toUpperCase() + rotulo.slice(1) %></span></div>
+                <% } %>
+                <div class="detail-video-copy">
+                  <h3><%= video.titulo %></h3>
+                  <% if (!embedYoutube) { %><a href="<%= video.url %>" class="btn btn-outline" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> <%= t('property.watch') %></a><% } %>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+        </section>
+      <% } %>
+
+      <section class="detail-content-card detail-location-card <%= (imovel.latitude == null || imovel.longitude == null) ? 'no-map' : '' %>">
+        <div class="detail-location-copy">
+          <div class="detail-section-heading"><span><%= t('property.location') %></span><h2><%= t('property.location_title') %></h2></div>
+          <p><i class="fa-solid fa-location-dot"></i><%= imovel.endereco %></p>
+          <p><i class="fa-solid fa-map"></i><%= imovel.regiao %></p>
+        </div>
+        <% if (imovel.latitude != null && imovel.longitude != null) { %><div id="detail-map-public" data-lat="<%= imovel.latitude %>" data-lng="<%= imovel.longitude %>" data-title="<%= imovel.titulo %>"></div><% } %>
+      </section>
+    </div>
+  <% } %>
+</main>
+
+<%- include('partials/footer', { leaflet: true }) %>

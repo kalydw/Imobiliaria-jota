@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="<%= htmlLang %>">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('jota-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
+<meta name="description" content="<%= description %>">
+<meta name="robots" content="<%= typeof robots !== 'undefined' ? robots : 'index, follow' %>">
+<meta name="author" content="Jota Imóveis">
+<meta property="og:title" content="<%= typeof ogTitle !== 'undefined' ? ogTitle : title %>">
+<meta property="og:description" content="<%= description %>">
+<meta property="og:type" content="website">
+<meta property="og:url" content="<%= canonical %>">
+<meta property="og:image" content="<%= ogImage %>">
+<meta property="og:site_name" content="JOTA Imóveis">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<%= typeof ogTitle !== 'undefined' ? ogTitle : title %>">
+<meta name="twitter:description" content="<%= description %>">
+<meta name="twitter:image" content="<%= ogImage %>">
+<title><%= title %></title>
+<link rel="canonical" href="<%= canonical %>">
+<% if (typeof hreflangRoute !== 'undefined') { %>
+<link rel="alternate" hreflang="pt-BR" href="<%= urlSeoPublica(hreflangRoute, 'pt') %>">
+<link rel="alternate" hreflang="es" href="<%= urlSeoPublica(hreflangRoute, 'es') %>">
+<link rel="alternate" hreflang="x-default" href="<%= urlSeoPublica(hreflangRoute, 'pt') %>">
+<% } %>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<% if (typeof leaflet !== 'undefined' && leaflet) { %><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><% } %>
+<link rel="icon" type="image/png" href="/assets/icons/favicon.png">
+<link rel="stylesheet" href="/assets/css/style.css">
+<%- typeof headExtra !== 'undefined' ? headExtra : '' %>
+</head>
